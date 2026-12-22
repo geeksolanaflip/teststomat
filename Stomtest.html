@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Стоматология — тренажёр тестов</title>
+<style>
+  :root{
+    --bg:#eef2f9; --card:#ffffff; --ink:#182233; --muted:#68738a;
+    --accent:#3457d5; --accent2:#2743a8; --accent-soft:#e8edfb;
+    --good:#12915a; --good-soft:#e2f6ec; --bad:#d23b47; --bad-soft:#fdebec;
+    --line:#e3e8f2; --warn:#b7791f; --radius:16px;
+    --shadow:0 6px 24px rgba(24,34,51,.08); --shadow-lg:0 12px 40px rgba(24,34,51,.14);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    line-height:1.5; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:940px;margin:0 auto;padding:0 18px 64px}
+  header.top{
+    background:linear-gradient(135deg,#2b49bd 0%,#4a6cf0 55%,#6d5df0 100%);
+    color:#fff;padding:26px 18px 22px;margin-bottom:26px;
+  }
+  header.top .inner{max-width:940px;margin:0 auto;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .logo{
+    width:54px;height:54px;border-radius:16px;background:rgba(255,255,255,.16);
+    display:flex;align-items:center;justify-content:center;font-size:30px;flex:none;
+  }
+  header.top h1{font-size:1.45rem;margin:0;font-weight:800;letter-spacing:.2px}
+  header.top p{margin:2px 0 0;opacity:.85;font-size:.92rem}
+  h2{font-size:1.25rem;margin:30px 0 14px}
+  .muted{color:var(--muted)}
+  .card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow)}
+
+  /* buttons */
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    border:none;border-radius:13px;padding:12px 22px;font-size:.98rem;font-weight:650;
+    cursor:pointer;transition:transform .12s ease, box-shadow .12s ease, background .15s;
+    text-decoration:none;user-select:none;
+  }
+  .btn:hover{transform:translateY(-1px)}
+  .btn:active{transform:translateY(0)}
+  .btn.primary{background:var(--accent);color:#fff;box-shadow:0 6px 18px rgba(52,87,213,.32)}
+  .btn.primary:hover{background:var(--accent2)}
+  .btn.ghost{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
+  .btn.ghost:hover{border-color:#c6d0e6}
+  .btn.green{background:var(--good);color:#fff;box-shadow:0 6px 18px rgba(18,145,90,.28)}
+  .btn.red{background:var(--bad);color:#fff;box-shadow:0 6px 18px rgba(210,59,71,.25)}
+  .btn.small{padding:8px 14px;font-size:.86rem;border-radius:11px}
+  .btn.wide{width:100%}
+  .btn:disabled{opacity:.5;cursor:default;transform:none}
+
+  /* home */
+  .global-stats{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0 6px}
+  .stat-pill{
+    background:var(--card);border-radius:14px;padding:12px 18px;box-shadow:var(--shadow);
+    display:flex;flex-direction:column;min-width:120px;
+  }
+  .stat-pill b{font-size:1.35rem;line-height:1.15}
+  .stat-pill span{font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+
+  .setup{padding:18px 20px;margin:16px 0 8px}
+  .setup .row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}
+  .field{display:flex;flex-direction:column;gap:6px}
+  .field label{font-size:.78rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+  select{
+    appearance:none;background:#fff url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2368738a' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 12px center;
+    border:1.5px solid var(--line);border-radius:11px;padding:10px 34px 10px 13px;font-size:.95rem;color:var(--ink);cursor:pointer;
+  }
+  .seg{display:inline-flex;background:#e9eef8;border-radius:12px;padding:4px;gap:4px}
+  .seg button{
+    border:none;background:transparent;padding:9px 16px;border-radius:9px;font-size:.9rem;font-weight:650;
+    color:var(--muted);cursor:pointer;
+  }
+  .seg button.on{background:#fff;color:var(--accent);box-shadow:0 2px 8px rgba(24,34,51,.12)}
+
+  .sec-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(272px,1fr));gap:16px}
+  .sec-card{padding:20px;display:flex;flex-direction:column;gap:12px;transition:transform .15s ease, box-shadow .15s ease}
+  .sec-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg)}
+  .sec-head{display:flex;align-items:center;gap:12px}
+  .sec-ico{
+    width:46px;height:46px;border-radius:13px;background:var(--accent-soft);
+    display:flex;align-items:center;justify-content:center;font-size:23px;flex:none;
+  }
+  .sec-title{font-weight:750;font-size:1.02rem;line-height:1.3}
+  .sec-sub{font-size:.82rem;color:var(--muted)}
+  .bar{height:8px;border-radius:99px;background:#e9eef8;overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#4a6cf0,#6d5df0);transition:width .4s ease}
+  .sec-foot{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .sec-foot .nums{font-size:.83rem;color:var(--muted)}
+  .all-card{
+    padding:22px 24px;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;
+    background:linear-gradient(120deg,#2b49bd,#5a63ee);color:#fff;border-radius:18px;box-shadow:0 10px 30px rgba(43,73,189,.35);
+  }
+  .all-card h3{margin:0;font-size:1.2rem}
+  .all-card p{margin:4px 0 0;opacity:.88;font-size:.9rem}
+  .all-card .btn{background:#fff;color:#2b49bd}
+  .all-card .bar{background:rgba(255,255,255,.28);max-width:260px}
+  .all-card .bar i{background:#fff}
+
+  /* quiz */
+  .quiz-top{display:flex;align-items:center;gap:14px;margin:8px 0 18px;flex-wrap:wrap}
+  .quiz-top .bar{flex:1;min-width:160px}
+  .chip{
+    display:inline-flex;align-items:center;gap:6px;background:var(--accent-soft);color:var(--accent);
+    border-radius:99px;padding:6px 13px;font-size:.82rem;font-weight:700;
+  }
+  .chip-plain{background:var(--card);color:var(--muted)}
+  .q-card{padding:26px 26px 22px}
+  .q-num{font-size:.8rem;font-weight:750;color:var(--accent);letter-spacing:.6px;text-transform:uppercase}
+  .q-text{font-size:1.18rem;font-weight:650;margin:10px 0 20px;line-height:1.55}
+  .opts{display:flex;flex-direction:column;gap:11px}
+  .opt{
+    display:flex;align-items:flex-start;gap:13px;width:100%;text-align:left;
+    background:var(--card);border:2px solid var(--line);border-radius:14px;padding:13px 16px;
+    font-size:1.01rem;cursor:pointer;transition:all .13s ease;color:var(--ink);line-height:1.45;
+  }
+  .opt:hover{border-color:#b9c6ee;background:#f7f9ff}
+  .opt .key{
+    flex:none;width:29px;height:29px;border-radius:9px;background:var(--accent-soft);color:var(--accent);
+    display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.92rem;margin-top:1px;
+  }
+  .opt.correct{border-color:var(--good);background:var(--good-soft)}
+  .opt.correct .key{background:var(--good);color:#fff}
+  .opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+  .opt.wrong .key{background:var(--bad);color:#fff}
+  .opt.dim{opacity:.55}
+  .opt.locked{cursor:default}
+  .feedback{
+    margin-top:18px;border-radius:14px;padding:14px 17px;font-size:.98rem;display:none;
+    align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  }
+  .feedback.show{display:flex}
+  .feedback.ok{background:var(--good-soft);color:#0c6b42}
+  .feedback.no{background:var(--bad-soft);color:#a12530}
+  .feedback b{font-size:1.02rem}
+  .quiz-actions{display:flex;gap:12px;margin-top:22px;flex-wrap:wrap}
+  .hint{font-size:.82rem;color:var(--muted);margin-top:14px}
+  .hint kbd{
+    background:var(--card);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;
+    padding:1px 7px;font-size:.78rem;font-family:inherit;
+  }
+
+  /* results */
+  .result-card{padding:32px 26px;text-align:center}
+  .ring{
+    width:168px;height:168px;border-radius:50%;margin:6px auto 18px;display:flex;align-items:center;justify-content:center;
+    position:relative;
+  }
+  .ring::before{
+    content:"";position:absolute;inset:0;border-radius:50%;
+    background:conic-gradient(var(--good) calc(var(--pct)*1%), #e6ebf5 0);
+  }
+  .ring::after{content:"";position:absolute;inset:14px;border-radius:50%;background:var(--card)}
+  .ring .val{position:relative;z-index:1;font-size:2.35rem;font-weight:850;line-height:1.05}
+  .ring .val small{display:block;font-size:.82rem;font-weight:650;color:var(--muted)}
+  .res-stats{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin:18px 0 24px}
+  .res-stats .stat-pill{min-width:132px;text-align:center;align-items:center}
+  .review{margin-top:26px;text-align:left}
+  .review h3{font-size:1.05rem;margin:0 0 12px}
+  details.rv{
+    background:#fff;border:1.5px solid var(--line);border-radius:13px;padding:13px 16px;margin-bottom:10px;
+  }
+  details.rv summary{cursor:pointer;font-weight:650;font-size:.97rem;line-height:1.45}
+  details.rv .body{margin-top:11px;font-size:.93rem;display:flex;flex-direction:column;gap:7px}
+  .tag{display:inline-block;border-radius:8px;padding:3px 10px;font-size:.82rem;font-weight:700}
+  .tag.ok{background:var(--good-soft);color:#0c6b42}
+  .tag.no{background:var(--bad-soft);color:#a12530}
+
+  footer.foot{text-align:center;color:var(--muted);font-size:.82rem;margin-top:46px}
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);
+    background:#182233;color:#fff;padding:12px 20px;border-radius:12px;font-size:.92rem;
+    opacity:0;pointer-events:none;transition:all .25s ease;z-index:50;box-shadow:var(--shadow-lg);
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  @media (max-width:560px){
+    header.top h1{font-size:1.18rem}
+    .q-card{padding:20px 16px}
+    .q-text{font-size:1.06rem}
+    .opt{font-size:.95rem;padding:12px 13px}
+    .all-card{flex-direction:column;align-items:flex-start}
+  }
+
+  /* ===================== VIBE: theme selector ===================== */
+  .theme-seg{
+    margin-left:auto;display:inline-flex;gap:5px;background:rgba(255,255,255,.13);
+    border:1.5px solid rgba(255,255,255,.22);border-radius:999px;padding:5px;
+  }
+  .theme-seg button{
+    border:none;background:transparent;font-size:1.02rem;line-height:1;cursor:pointer;
+    width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    transition:all .15s ease;
+  }
+  .theme-seg button:hover{background:rgba(255,255,255,.18);transform:translateY(-1px)}
+  .theme-seg button.on{background:#fff;box-shadow:0 3px 10px rgba(0,0,0,.22)}
+  .vibe-quote{
+    display:flex;align-items:center;gap:11px;background:var(--card);border-radius:14px;
+    padding:13px 18px;box-shadow:var(--shadow);font-size:.95rem;font-weight:600;margin:14px 0 2px;
+  }
+  .vibe-quote .em{font-size:1.3rem}
+
+  /* ===================== VIBE: snowfall ===================== */
+  #snow{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden;display:none}
+  body[data-theme="winter"] #snow{display:block}
+  .flake{
+    position:absolute;top:-8vh;border-radius:50%;pointer-events:none;
+    background:radial-gradient(circle,#fff 28%,rgba(255,255,255,0) 72%);
+    animation-name:fall;animation-timing-function:linear;animation-iteration-count:infinite;
+    will-change:transform;
+  }
+  @keyframes fall{
+    0%{transform:translate3d(0,-8vh,0) rotate(0deg)}
+    50%{transform:translate3d(34px,52vh,0) rotate(190deg)}
+    100%{transform:translate3d(-12px,112vh,0) rotate(380deg)}
+  }
+
+  /* ===================== VIBE: confetti ===================== */
+  .confetti{
+    position:fixed;top:-14px;z-index:60;pointer-events:none;width:9px;height:13px;border-radius:3px;
+    animation-name:confFall;animation-timing-function:ease-in;animation-fill-mode:forwards;
+  }
+  @keyframes confFall{
+    to{transform:translate3d(var(--dx,0px),112vh,0) rotate(760deg);opacity:.85}
+  }
+
+  /* ===================== SHARED DARK WIDGETS (dark & winter) ===================== */
+  body[data-theme="dark"] .opt:hover, body[data-theme="winter"] .opt:hover{
+    border-color:var(--accent);background:var(--accent-soft);
+  }
+  body[data-theme="dark"] .feedback.ok, body[data-theme="winter"] .feedback.ok{color:#8ff0c2}
+  body[data-theme="dark"] .feedback.no, body[data-theme="winter"] .feedback.no{color:#ffb3ba}
+  body[data-theme="dark"] .tag.ok, body[data-theme="winter"] .tag.ok{color:#8ff0c2}
+  body[data-theme="dark"] .tag.no, body[data-theme="winter"] .tag.no{color:#ffb3ba}
+  body[data-theme="dark"] .seg, body[data-theme="winter"] .seg{background:rgba(255,255,255,.10)}
+  body[data-theme="dark"] .seg button, body[data-theme="winter"] .seg button{color:var(--muted)}
+  body[data-theme="dark"] .seg button.on, body[data-theme="winter"] .seg button.on{
+    background:var(--card);color:var(--accent);box-shadow:0 2px 8px rgba(0,0,0,.25);
+  }
+  body[data-theme="dark"] select, body[data-theme="winter"] select{
+    background-color:#1b2232;color:var(--ink);border-color:var(--line);
+    background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2396a7cc' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  }
+  body[data-theme="dark"] .toast, body[data-theme="winter"] .toast{
+    background:#1c2637;border:1.5px solid rgba(255,255,255,.14);
+  }
+  body[data-theme="dark"] .ring::before, body[data-theme="winter"] .ring::before{
+    background:conic-gradient(var(--good) calc(var(--pct)*1%), rgba(255,255,255,.10) 0);
+  }
+  body[data-theme="dark"] .bar, body[data-theme="winter"] .bar{background:rgba(255,255,255,.12)}
+  body[data-theme="dark"] .btn.ghost:hover, body[data-theme="winter"] .btn.ghost:hover{border-color:var(--accent)}
+  body[data-theme="dark"] details.rv, body[data-theme="winter"] details.rv{background:var(--card)}
+
+  /* ===================== DARK THEME ===================== */
+  body[data-theme="dark"]{
+    --bg:#141821; --card:#1d232f; --ink:#e8ecf4; --muted:#98a2b6;
+    --accent:#6b8cff; --accent2:#5478ef; --accent-soft:rgba(107,140,255,.17);
+    --good:#3ddc97; --good-soft:rgba(61,220,151,.15);
+    --bad:#ff7b86; --bad-soft:rgba(255,123,134,.15);
+    --line:#2b3342;
+    background:
+      radial-gradient(1100px 500px at 85% -10%, rgba(88,124,255,.16), transparent 60%),
+      radial-gradient(900px 420px at -10% 110%, rgba(120,90,255,.10), transparent 55%),
+      #141821;
+  }
+  body[data-theme="dark"] header.top{background:linear-gradient(135deg,#1a2130 0%,#232d43 55%,#2b3a5e 100%)}
+  body[data-theme="dark"] .all-card{
+    background:linear-gradient(120deg,#35439c,#5b57d6);
+    box-shadow:0 10px 30px rgba(70,70,200,.32);
+  }
+  body[data-theme="dark"] .bar i{background:linear-gradient(90deg,#6b8cff,#9b7bff)}
+  body[data-theme="dark"] .btn.primary{box-shadow:0 6px 18px rgba(84,120,239,.35)}
+
+  /* ===================== WINTER / NEW YEAR THEME ===================== */
+  body[data-theme="winter"]{
+    --bg:#0d1a38; --card:#16234a; --ink:#e9f0ff; --muted:#96a7cc;
+    --accent:#e9b949; --accent2:#d69a2c; --accent-soft:rgba(233,185,73,.16);
+    --good:#3ddc97; --good-soft:rgba(61,220,151,.16);
+    --bad:#ff7b86; --bad-soft:rgba(255,123,134,.16);
+    --line:#2b3c6e;
+    background:
+      radial-gradient(1200px 520px at 88% -12%, rgba(72,112,224,.30), transparent 62%),
+      radial-gradient(900px 430px at -12% 112%, rgba(233,185,73,.13), transparent 58%),
+      #0d1a38;
+  }
+  body[data-theme="winter"] header.top{
+    background:linear-gradient(135deg,#10204a 0%,#1c3a77 55%,#2950a4 100%);
+    border-bottom:2px solid rgba(233,185,73,.38);
+  }
+  body[data-theme="winter"] .all-card{
+    background:linear-gradient(120deg,#8e1f2b,#c33a3f 58%,#d4553f);
+    box-shadow:0 10px 32px rgba(196,58,63,.38);
+  }
+  body[data-theme="winter"] .all-card .bar i{background:linear-gradient(90deg,#ffe6a1,#e9b949)}
+  body[data-theme="winter"] .bar i{background:linear-gradient(90deg,#e9b949,#e8484f)}
+  body[data-theme="winter"] .bar{background:rgba(255,255,255,.12)}
+  body[data-theme="winter"] .btn.ghost{background:#1b2850;color:var(--ink);border-color:var(--line)}
+  body[data-theme="winter"] .btn.ghost:hover{border-color:#3c538f}
+  body[data-theme="winter"] .btn.primary{
+    background:var(--accent);color:#241a02;box-shadow:0 6px 18px rgba(233,185,73,.30);
+  }
+  body[data-theme="winter"] .btn.primary:hover{background:#f2c660}
+  body[data-theme="winter"] .opt{background:#16234a;color:var(--ink);border-color:var(--line)}
+  body[data-theme="winter"] .opt:hover{border-color:#3c538f;background:#1b2b58}
+  body[data-theme="winter"] .opt .key{background:rgba(233,185,73,.18);color:var(--accent)}
+  body[data-theme="winter"] .feedback.ok{color:#8ff0c2}
+  body[data-theme="winter"] .feedback.no{color:#ffb3ba}
+  body[data-theme="winter"] .tag.ok{color:#8ff0c2}
+  body[data-theme="winter"] .tag.no{color:#ffb3ba}
+  body[data-theme="winter"] .seg{background:#22335f}
+  body[data-theme="winter"] .seg button{color:#9fb0d4}
+  body[data-theme="winter"] .seg button.on{background:#2e4277;color:#ffe6a1;box-shadow:none}
+  body[data-theme="winter"] select{
+    background-color:#1b2850;color:var(--ink);border-color:var(--line);
+    background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2396a7cc' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  }
+  body[data-theme="winter"] .sec-ico{background:rgba(233,185,73,.14)}
+  body[data-theme="winter"] kbd{background:#1b2850;border-color:var(--line);color:var(--ink)}
+  body[data-theme="winter"] .vibe-quote{border:1.5px solid rgba(233,185,73,.35)}
+  body[data-theme="winter"] .chip{background:rgba(233,185,73,.15);color:#ffd97a}
+  body[data-theme="winter"] .chip[style]{background:#1b2850 !important;color:var(--muted) !important}
+  body[data-theme="winter"] .ring::before{
+    background:conic-gradient(var(--good) calc(var(--pct)*1%), rgba(255,255,255,.10) 0);
+  }
+  body[data-theme="winter"] .toast{background:#1c2c58;border:1.5px solid rgba(233,185,73,.35)}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="inner">
+    <div class="logo" id="logoEmoji">🦷</div>
+    <div>
+      <h1>Стоматология — тренажёр тестов</h1>
+      <p id="headerSub">500 вопросов · 3 семестр · подготовка по всем темам и по разделам</p>
+    </div>
+    <div class="theme-seg" id="themeSeg" role="group" aria-label="Тема оформления">
+      <button data-t="light"  class="on" title="Светлая тема" onclick="setTheme('light')">☀️</button>
+      <button data-t="dark"   title="Тёмная тема"  onclick="setTheme('dark')">🌙</button>
+      <button data-t="winter" title="Зимняя тема"  onclick="setTheme('winter')">❄️</button>
+    </div>
+  </div>
+</header>
+<div class="wrap" id="app">
+    <div id="fallback-note" style="display:none" class="card" >
+      <noscript>
+        <div style="background:#fff3cd;border:1.5px solid #e6c34a;color:#664d03;border-radius:13px;padding:13px 16px;margin-bottom:16px;font-size:.93rem">
+          ⚠️ <b>Внимание:</b> встроенная галерея/просмотрщик блокирует JavaScript, поэтому кнопки не работают.
+          Скачайте файл <b>index.html</b> и откройте его в обычном браузере — всё заработает.
+        </div>
+      </noscript>
+    </div>
+    <div class="all-card">
+      <div>
+        <h3>📚 Все темы вместе</h3>
+        <p>Случайная выборка из всех 500 вопросов — как на настоящем тесте</p>
+        <div class="bar" style="margin-top:12px"><i style="width:0%"></i></div>
+        <p style="margin-top:8px">Пройдено 0 из 500 · точность 0%</p>
+      </div>
+      <button class="btn" onclick="startFromHome('all')">Начать тренировку →</button>
+    </div>
+    <div class="global-stats">
+      <div class="stat-pill"><b>0</b><span>Пройдено</span></div>
+      <div class="stat-pill"><b>500</b><span>Осталось</span></div>
+      <div class="stat-pill"><b>0%</b><span>Точность</span></div>
+      <div class="stat-pill" style="cursor:pointer" onclick="resetProgress()" title="Сбросить весь прогресс">
+        <b style="color:var(--bad)">↺</b><span>Сброс</span>
+      </div>
+    </div>
+    <div class="vibe-quote"><span class="em">✨</span><span>Сдал тест — и под ёлку! 🎁</span></div>
+    <h2>Разделы</h2>
+    <div class="setup card">
+      <div class="row">
+        <div class="field">
+          <label>Режим</label>
+          <div class="seg" id="segMode">
+            <button data-v="test"  class="on">Тест</button>
+            <button data-v="cards">Карточки</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Вопросов за раз</label>
+          <select id="selLimit">
+            <option value="10">10</option>
+            <option value="25" selected>25</option>
+            <option value="50">50</option>
+            <option value="100">100</option>
+            <option value="0">Все</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Порядок</label>
+          <select id="selShuffle">
+            <option value="1" selected>Вперемешку</option>
+            <option value="0">По порядку</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Какие вопросы</label>
+          <select id="selFilter">
+            <option value="all" selected>Все</option>
+            <option value="new">Только новые</option>
+            <option value="errors">С ошибками</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="sec-grid">
+        <div class="sec-card card">
+          <div class="sec-head">
+            <div class="sec-ico">🦷</div>
+            <div>
+              <div class="sec-title">Терапевтическая: препарирование</div>
+              <div class="sec-sub">Кариес, классы Блэка, этапы препарирования</div>
+            </div>
+          </div>
+          <div class="bar"><i style="width:0%"></i></div>
+          <div class="sec-foot">
+            <div class="nums">0 / 50 · точность 0%</div>
+            <button class="btn primary small" onclick="startFromHome('terapia-prep')">Начать</button>
+          </div>
+        </div>
+        <div class="sec-card card">
+          <div class="sec-head">
+            <div class="sec-ico">💊</div>
+            <div>
+              <div class="sec-title">Терапевтическая: пломбирование</div>
+              <div class="sec-sub">Материалы, прокладки, техника пломбирования</div>
+            </div>
+          </div>
+          <div class="bar"><i style="width:0%"></i></div>
+          <div class="sec-foot">
+            <div class="nums">0 / 50 · точность 0%</div>
+            <button class="btn primary small" onclick="startFromHome('terapia-plomb')">Начать</button>
+          </div>
+        </div>
+        <div class="sec-card card">
+          <div class="sec-head">
+            <div class="sec-ico">🔬</div>
+            <div>
+              <div class="sec-title">Эндодонтия</div>
+              <div class="sec-sub">Корневые каналы, инструменты, пломбирование каналов</div>
+            </div>
+          </div>
+          <div class="bar"><i style="width:0%"></i></div>
+          <div class="sec-foot">
+            <div class="nums">0 / 50 · точность 0%</div>
+            <button class="btn primary small" onclick="startFromHome('endo')">Начать</button>
+          </div>
+        </div>
+        <div class="sec-card card">
+          <div class="sec-head">
+            <div class="sec-ico">🛡️</div>
+            <div>
+              <div class="sec-title">Профилактическая стоматология</div>
+              <div class="sec-sub">Гигиена, зубные отложения, стоматологическое просвещение</div>
+            </div>
+          </div>
+          <div class="bar"><i style="width:0%"></i></div>
+          <div class="sec-foot">
+            <div class="nums">0 / 89 · точность 0%</div>
+            <button class="btn primary small" onclick="startFromHome('prof')">Начать</button>
+          </div>
+        </div>
+        <div class="sec-card card">
+          <div class="sec-head">
+            <div class="sec-ico">👶</div>
+            <div>
+              <div class="sec-title">Детская стоматология</div>
+              <div class="sec-sub">Формирование зубов, прикус, особенности детей</div>
+            </div>
+          </div>
+          <div class="bar"><i style="width:0%"></i></div>
+          <div class="sec-foot">
+            <div class="nums">0 / 34 · точность 0%</div>
+            <button class="btn primary small" onclick="startFromHome('kids')">Начать</button>
+          </div>
+        </div>
+        <div class="sec-card card">
+          <div class="sec-head">
+            <div class="sec-ico">🩺</div>
+            <div>
+              <div class="sec-title">Пропедевтика и СОПР</div>
+              <div class="sec-sub">Обследование пациента, слизистая оболочка полости рта</div>
+            </div>
+          </div>
+          <div class="bar"><i style="width:0%"></i></div>
+          <div class="sec-foot">
+            <div class="nums">0 / 26 · точность 0%</div>
+            <button class="btn primary small" onclick="startFromHome('proped')">Начать</button>
+          </div>
+        </div>
+        <div class="sec-card card">
+          <div class="sec-head">
+            <div class="sec-ico">🦴</div>
+            <div>
+              <div class="sec-title">Ортопедическая стоматология</div>
+              <div class="sec-sub">Пропедевтика: анатомия, окклюзия, артикуляторы</div>
+            </div>
+          </div>
+          <div class="bar"><i style="width:0%"></i></div>
+          <div class="sec-foot">
+            <div class="nums">0 / 143 · точность 0%</div>
+            <button class="btn primary small" onclick="startFromHome('ortho')">Начать</button>
+          </div>
+        </div>
+        <div class="sec-card card">
+          <div class="sec-head">
+            <div class="sec-ico">🧼</div>
+            <div>
+              <div class="sec-title">Охрана труда и безопасность</div>
+              <div class="sec-sub">Стерилизация, дезинфекция, кабинет, анестезия</div>
+            </div>
+          </div>
+          <div class="bar"><i style="width:0%"></i></div>
+          <div class="sec-foot">
+            <div class="nums">0 / 58 · точность 0%</div>
+            <button class="btn primary small" onclick="startFromHome('labor')">Начать</button>
+          </div>
+        </div>
+    </div>
+    <footer class="foot">Прогресс сохраняется в этом браузере. Удачи на тесте! 🍀</footer>
+</div>
+<div id="snow" aria-hidden="true"></div>
+<div class="toast" id="toast"></div>
+
+<script id="data-block">const DATA = {"questions":[{"n":1,"s":"terapia-prep","q":"Патологический процесс твердых тканей зубов, развивающийся после их прорезывания, при котором происходят деминерализация и протеолиз с последующим образованием дефекта под воздействием внешних и внутренних факторов, это:","o":["гипоплазия","эрозия","кариес","флюороз","клиновидный дефект"],"a":2},{"n":2,"s":"terapia-prep","q":"Классификация кариозных полостей по Блэку является:","o":["по клиническому течению","по глубине поражения","топографической","по характеру течения","по количеству пораженных зубов"],"a":2},{"n":3,"s":"terapia-prep","q":"Основа для классификации Блэка:","o":["локализация кариеса на поверхности зуба","клиническое течение","топография кариозных полостей","глубина поражения","методы лечения"],"a":2},{"n":4,"s":"terapia-prep","q":"По классификации Блэка IV класс–это полости, расположенные на","o":["контактной поверхности моляров и премоляров","контактной поверхности резцов и клыков без нарушения режущего края","контактной поверхности резцов и клыков с нарушением угла и режущего края","в пришеечной области всех групп зубов","на буграх и режущих краях контактной поверхности резцов и клыков"],"a":2},{"n":5,"s":"terapia-prep","q":"По классификации Блэка I класс-это кариозные полости расположенные","o":["в фиссурах моляров и премоляров","на контактной поверхности моляров","в пришеечной области моляров","на контактной поверхности клыков","на контактной поверхности премоляров"],"a":0},{"n":6,"s":"terapia-prep","q":"По классификации Блэка III класс–это кариозные полости расположенные на","o":["контактной поверхности премоляров","вестибулярной поверхности резцов","контактной поверхности резцов и клыков","жевательной поверхности моляров","жевательной поверхности премоляров"],"a":2},{"n":7,"s":"terapia-prep","q":"По классификации Блэка II класс–это кариозные полости расположенные на","o":["контактной поверхности моляров, премоляров","контактной поверхности клыков","щечной поверхности моляров","медиальной поверхности резцов","латеральной поверхности резцов"],"a":0},{"n":8,"s":"terapia-prep","q":"По классификации Блэка 1 класс-это полость расположенная","o":["на контактной поверхности 2.3 зуба","на передней поверхности 2.7 зуба","в слепой ямке 1.2 зуба","на вестибулярной поверхности 3,1 зуба","в пришеечной области"],"a":2},{"n":9,"s":"terapia-prep","q":"Полость на контактной поверхности зуба 3.3 ниже экватора зуба по классификации Блэка","o":["1","2","3","4","5"],"a":2},{"n":10,"s":"terapia-prep","q":"Полость на жевательной поверхности зуба 3.8 по классификации Блэка","o":["1","2","3","4","5"],"a":0},{"n":11,"s":"terapia-prep","q":"Класс по классификации Блэка при локализации кариозной полости на дистальной поверхности зуба 2.6","o":["I","II","III","IV","V"],"a":1},{"n":12,"s":"terapia-prep","q":"Класс по классификации Блэка при локализации кариозной полости на медиальной поверхности зуба 4.3","o":["I","II","III","IV","V"],"a":2},{"n":13,"s":"terapia-prep","q":"Класс по Блэка при локализации кариозной полости в слепой ямке зуба 1.1","o":["I","II","III","IV","V"],"a":0},{"n":14,"s":"terapia-prep","q":"План лечебных мероприятий при кариесе дентина","o":["обезболивание, препарирование, антисептическая обработка, постоянная пломба","обезболивание, препарирование, антисептическая обработка, базовая прокладка, постоянная пломба","обезболивание, препарирование, антисептическая обработка, лечебная прокладка, базовая прокладка, постоянная пломба","антисептическая обработка, лечебная прокладка, базовая прокладка, постоянная пломба","препарирование, антисептическая обработка, постоянная пломба"],"a":2},{"n":15,"s":"terapia-prep","q":"Система препарирования кариозных полостей по G. Black","o":["механическая обработка с последующим пломбированием стеклоиономерными цементами","минимальное инвазивное вмешательство","профилактическое расширения кариозной полости до интактных зон","удаление всех пораженных кариесом тканей","не требующее создания «ящикообразной» полости"],"a":2},{"n":16,"s":"terapia-prep","q":"Особенности препарирования глубокой кариозной полости","o":["формирование отвесных стенок","формирование плоского дна","формирование дна в зависимости от глубины поражения и топографии полости зуба","сохранение на дне полости деминерализованного, размягченного дентина","финирование краев эмали"],"a":2},{"n":17,"s":"terapia-prep","q":"Этапы препарирования кариозной полости","o":["обезболивание, некрэктомия, финирование","обезболивание, расширение кариозной полости, некрэктомия","расширение кариозной полости, некрэктомия, финирование","раскрытие кариозной полости, некрэктомия, формирование дна и стен кариозной полости, финирование","обезболивание, некрэктомия, формирование"],"a":3},{"n":18,"s":"terapia-prep","q":"Некрэктомия–это","o":["удаление нависающих краев эмали, не имеющих опоры на дентин","создание наилучших условий для фиксации пломбировочного материала","окончательное удаление пораженных тканей эмали и дентина","удаление пигментированного дентина со дна и стенок кариозной полости","сглаживание краев эмали"],"a":2},{"n":19,"s":"terapia-prep","q":"Финирование–это","o":["удаление размягченного/ пигментированного дентина со дна и стенок кариозной полости","удаление нависающих краев эмали, не имеющих опоры на дентин","сглаживание краев эмали","окончательное удаление пораженных тканей эмали и дентина","протравливание эмали"],"a":2},{"n":20,"s":"terapia-prep","q":"Раскрытие кариозной полости–это","o":["удаление размягченного и пигментированного дентина со дна и стенок кариозной полости","удаление нависающих краев эмали, не имеющих опоры на дентин","создание наилучших условий для фиксации пломбировочного материала","окончательное удаление пораженных тканей эмали и дентина","нет верного ответа"],"a":1},{"n":21,"s":"terapia-prep","q":"Первый этап препарирования кариозной полости","o":["антисептическая обработка","некрэктомия","формирование кариозной полости","раскрытие кариозной полости","протравка"],"a":3},{"n":22,"s":"terapia-prep","q":"Формирование кариозной полости–это","o":["окончательное удаление пораженных тканей эмали и дентина","сглаживание краев эмали","удаление нависающих краев эмали, не имеющих опоры на дентин","создание наилучших условий для фиксации пломбировочного материала","нет верного ответа"],"a":3},{"n":23,"s":"terapia-prep","q":"Расширение кариозной полости–это","o":["удаление размягченного и пигментированного дентина со дна и стенок кариозной полости","удаление нависающих краев эмали, не имеющих опоры на дентин","создание наилучших условий для фиксации пломбировочного материала","окончательное удаление пораженных тканей эмали и дентина","протравливание кариозной полости"],"a":3},{"n":24,"s":"terapia-prep","q":"Недостаточное удаление некротизированного дентина со дна и стенок кариозной полости может привести","o":["к случайному вскрытию полости зуба","облому стенки кариозной полости","рецидиву кариеса","острому пульпиту","некрозу пульпы"],"a":2},{"n":25,"s":"terapia-prep","q":"Основной принцип формирования кариозной полости по Блэку","o":["создание дополнительных площадок","иссечение нависающих краев полости","превентивное расширение полости","создание ящикообразной полости","полное иссечение некротизирующего дентина"],"a":3},{"n":26,"s":"terapia-prep","q":"Тоннельный способ препарирования кариозной полости II класса позволяет","o":["сформировать контактный пункт","сохранить естественный контактный пункт","сохранить жевательную поверхность","сохранить пульпу зуба","сохранить контактную поверхность соседнего зуба"],"a":1},{"n":27,"s":"terapia-prep","q":"Принцип формирования, направленный на предупреждение рецидивов кариеса","o":["создание дополнительных площадок и ретенционных пунктов","иссечение нависающих краев эмали","ящикообразная форма полости","превентивное расширение полости","максимальное щажение тканей зуба"],"a":3},{"n":28,"s":"terapia-prep","q":"Препарирование полости II класса без выведения на жевательную поверхность проводится в случае расположения кариозной полости","o":["ниже экватора зуба при хорошем доступе","выше экватора при отсутствии доступа","ниже экватора при отсутствии доступа","выше экватора при хорошем доступе","выше и ниже экватора при хорошем доступе"],"a":0},{"n":29,"s":"terapia-prep","q":"Физический способ препарирования твердых тканей зуба","o":["с использованием системы «Саrisolve» , содержащей смесь аминокислот и гипохлорита натрия","с использованием наконечника «Соникфлекс»","с применением ротационных и ручных инструментов","за счет действия мощного фокусированного потока частиц альфа-оксида алюминия","с использованием эрбиевого лазера"],"a":4},{"n":30,"s":"terapia-prep","q":"Удаление размягченного дентина кариозной полости производят","o":["алмазным бором со скоростью 400000 об/мин","экскаватором","шаровидным бором со скоростью вращения 4500 об/мин","алмазным бором с белой маркировкой со скоростью вращения 100000 об/мин","обратноконусным бором со скоростью вращения 4500 об/мин"],"a":1},{"n":31,"s":"terapia-prep","q":"Удаление плотного кариозного дентина производят","o":["алмазным бором со скоростью 400000 об/мин","экскаватором","шаровидным бором со скоростью вращения 4500 об/мин","алмазным бором с белой маркировкой со скоростью вращения 4500 об/мин","обратноконусовидным бором со скоростью вращения 4500 об/мин"],"a":2},{"n":32,"s":"terapia-prep","q":"Критерий окончательного препарирования кариозной полости-наличие","o":["размягченного дентина на дне кариозной полости","пигментированного дентина на стенках кариозной полости","плотного дентина на дне кариозной полости, окрашивающегося детектором кариеса","светлого плотного дентина на дне и стенках кариозной полости без окрашивания детектором кариеса","пигментированного дентина на стенках и размягченного дентина на дне кариозной полости"],"a":3},{"n":33,"s":"terapia-prep","q":"Детектор кариеса используется для выявления","o":["наружного слоя кариозного дентина","вторичного дентина","внутреннего слоя кариозного дентина","третичного дентина.","иррегулярного дентина"],"a":2},{"n":34,"s":"terapia-prep","q":"Система препарирования кариозных полостей по G. Black","o":["профилактическое расширения кариозной полости до интактных зон","удаление всех пораженных кариесом тканей - принцип «биологической целесообразности»","не требует создания «ящикообразной» полости","минимальное инвазивное вмешательство","нет верного ответа"],"a":0},{"n":35,"s":"terapia-prep","q":"Система препарирования кариозных полостей по И.Г. Лукомскому","o":["профилактическое расширения кариозной полости до интактных зон «продление для предотвращения»","удаление всех пораженных кариесом тканей-принцип «биологической целесообразности»","не требует создания «ящикообразной» полости","минимальное инвазивное вмешательство","нет верного ответа"],"a":1},{"n":36,"s":"terapia-prep","q":"Воздушно-абразивный способ препарирования твердых тканей зуба","o":["с применением ротационных и ручных инструментов","с использованием системы «Саrisolve» , содержащей смесь аминокислот и гипохлорита натрия","с использованием наконечника «Соникфлекс»","за счет действия мощного фокусированного потока частиц альфа-оксида алюминия","с использованием эрбиевого лазера"],"a":3},{"n":37,"s":"terapia-prep","q":"Дополнительную полость в зубе 1.1 формируют на поверхности","o":["медиальной","дистальной","вестибулярной","небной","язычной"],"a":3},{"n":38,"s":"terapia-prep","q":"Механический способ препарирования твердых тканей зуба","o":["за счет действия мощного фокусированного потока частиц альфа-оксида алюминия","с использованием эрбиевого лазера","с применением ротационных и ручных инструментов","с использованием системы «Саrisolve» , содержащей смесь аминокислот и гипохлорита натрия","с использованием наконечника «Соникфлекс»"],"a":2},{"n":39,"s":"terapia-prep","q":"Форма препарирования кариозной полости 1 класса определяется","o":["материалом для постоянной пломбы","особенностями естественных углублений, в которых развивается кариес","медикаментозной обработкой","формой бора для препарирования","эмоциональным состоянием пациента"],"a":1},{"n":40,"s":"terapia-prep","q":"Скос эмали под 45° создается для","o":["увеличения адгезии и линии маскировки","обезболивания","уменьшения токсичности материала","устранения смазанного слоя","увеличения гидрофобности эмали"],"a":0},{"n":41,"s":"terapia-prep","q":"Препарирование кариозной полости I класса предполагает","o":["максимальное сохранение эмали на жевательной поверхности","частичное раскрытие фиссуры","полное раскрытие фиссур","максимальное расширение кариозной полости","иссечение бугров"],"a":2},{"n":42,"s":"terapia-prep","q":"Контактной называется поверхность зуба, обращенная в сторону","o":["язычную","вестибулярную","небную","соседнего зуба","к зубу антагонисту"],"a":3},{"n":43,"s":"terapia-prep","q":"Дно полости при кариесе дентина 1 класса по Блэку формируется","o":["плоское","наклонное","ступенчатое","выпуклое","повторяющим кривизну пульпарной полости"],"a":4},{"n":44,"s":"terapia-prep","q":"Длина дополнительной (опорной) площадки при П классе","o":["на 0,5-1,0 мм ниже эмалево-дентинного соединения","формируется, исходя из принципа биологической целесообразности","не менее 1⁄2 длины основной кариозной полости","равна ширине основной полости","нет верного ответа"],"a":2},{"n":45,"s":"terapia-prep","q":"Ширина дополнительной (опорной) площадки при П классе","o":["равна ширине основной полости","на 0,5-1,0 мм ниже эмалево-дентинного соединения","не менее 1⁄2 длины основной кариозной полости","формируется, исходя из принципа биологической целесообразности","нет верного ответа"],"a":0},{"n":46,"s":"terapia-prep","q":"Глубина дополнительной (опорной) площадки при П классе","o":["формируется, исходя из принципа биологической целесообразности","должна быть не менее 1⁄2 длины основной кариозной полости","должна быть равна ширине основной полости","должна быть на 0,5-1,0 мм ниже эмалево-дентинного соединения","нет верного ответа"],"a":3},{"n":47,"s":"terapia-prep","q":"МОДП - это полость формируется при поражении кариесом","o":["дистальной поверхности зуба","медиальной поверхности зуба","дистальной и медиальной поверхностей зуба","вестибулярной\\небной поверхности зуба","пришеечной области зуба"],"a":2},{"n":48,"s":"terapia-prep","q":"Резистентная форма полости обеспечивает","o":["устойчивость оставшихся после препарирования зубных структур к жевательной нагрузке","улучшение формы зуба и решение эстетических проблем","наилучшее взаимодействие между пломбировочным материалом и зубной структурой","все выше перечисленное","нет верного ответа"],"a":0},{"n":49,"s":"terapia-prep","q":"Абсолютная изоляция от слюны достигается при использовании","o":["ватных валиков;","валиков и слюноотсоса;","мини-дама, валиков, слюноотсоса;","коффердама (рабердама)","матриц и клиньев."],"a":3},{"n":50,"s":"terapia-prep","q":"При препарировании кариозной полости V класса отсутствует этап","o":["раскрытия","профилактическое расширение","некрэктомия","формирование","финирование"],"a":0},{"n":51,"s":"terapia-plomb","q":"Длительное одонтотропное действие в составе лечебной прокладки обеспечивается","o":["гидоксиапатитом","фторапатитом","глюконатом кальция","фторидом натрия","гидроокисью кальция"],"a":4},{"n":52,"s":"terapia-plomb","q":"Эвгенол в составе лечебной прокладки нарушает","o":["процессы адгезии цинк-фосфатного цемента","процессы полимеризации и адгезии композитных материалов","адгезию силико-фосфатных цементов","цвет реставрации","долговечность пломбы"],"a":1},{"n":53,"s":"terapia-plomb","q":"Пломбирование зубов–это","o":["манипуляции на тканях пародонта","манипуляции для восстановления формы и функции зуба","раздел стоматологии, изучающий методы лечения зуба и прилегающих тканей","патологический процесс в твердых тканей зубов","манипуляции с пульпой зуба"],"a":1},{"n":54,"s":"terapia-plomb","q":"Для правильного подбора цвета реставрационного материала проводится","o":["предварительное протравливание","избирательное пришлифовывание","удаление налета с поверхности зуба","обезболивание","освещение ярким светом"],"a":2},{"n":55,"s":"terapia-plomb","q":"Правильный подбор цвета реставрационного материала проводится при","o":["свете галогенового светильника","искусственном освещении в вечернее время","идеально высушенной поверхности зуба","нейтральном дневном освещении","ярком солнечном свете"],"a":3},{"n":56,"s":"terapia-plomb","q":"Прокладку из стеклоиономерного цемента можно подвергать кислотному травлению после фиксации через","o":["1 мин","2 мин","3 мин","4 мин","10 мин"],"a":3},{"n":57,"s":"terapia-plomb","q":"Кислотное травление эмали применяется для","o":["создания механической адгезии","удаления бляшек с поверхности эмали","создания участка микроретенции","создания химической адгезии","улучшения физико-механических свойств материала"],"a":2},{"n":58,"s":"terapia-plomb","q":"Пломбирование кариозных полостей возможно","o":["туннельным методом","сендвич-техникой","stepbask","crowndown","реминерализацией"],"a":1},{"n":59,"s":"terapia-plomb","q":"Положительные свойства СИЦ","o":["противокариозное действие","хорошая химическая адгезия к тканям зуба","высокая биосовместимость с тканями зуба","минимальная усадка","верно все, выше перечисленное"],"a":4},{"n":60,"s":"terapia-plomb","q":"Типы стеклоиономерных цементов","o":["фксирующие (для фиксации ортопедических конструкций)","восстановительные (для пломб и реставраций коронок зубов)","подкладочные","все перечисленное выше","нет верного ответа"],"a":3},{"n":61,"s":"terapia-plomb","q":"Соединение карбоксилатных групп полимерной молекулы кислоты с кальцием твердых тканей зубов обеспечивает адгезию","o":["цинк-фосфатного цемента","силикофосфатного цемента","стеклоиономерного цемента","силикатного цемента","полиалкиноатного"],"a":2},{"n":62,"s":"terapia-plomb","q":"Отделку пломбы из стеклоиономерного цемента следует проводить через","o":["6 часов","12 часов","18 часов","24 часа","48 часов"],"a":3},{"n":63,"s":"terapia-plomb","q":"Металлические пломбировочные материалы-это","o":["стеклоиономерные цементы, модифицированные добавлением металла","амальгамы и материалы на основе галлия","цементы, модифицированные добавлением металла","материалы на основе акриловых и эпоксидных пластмасс","материалы с составными компонентами: органические мономеры и неорганические наполнители"],"a":1},{"n":64,"s":"terapia-plomb","q":"Какие материалы относят к полимерным","o":["материалы с составными компонентами: органические мономеры и неорганические наполнители","стеклоиономерные цементы, модифицированные добавлением металла","амальгамы и материалы на основе галлия","цемент, модифицированный полимером","материалы на основе акриловых и эпоксидных пластмасс"],"a":4},{"n":65,"s":"terapia-plomb","q":"Лечебная прокладка накладывается","o":["точечно на участок дна полости наиболее близкий к пульпе","на дно и стенки кариозной полости, повторяя контуры полости","на дно полости до эмалево-дентинной границы","на стенки кариозной полости","на край кариозной полости"],"a":0},{"n":66,"s":"terapia-plomb","q":"Лечебная прокладка при завершенном лечении покрывается","o":["изолирующей прокладкой","марлевой повязкой","постоянной пломбой","временной пломбой","фторсодержащим лаком"],"a":0},{"n":67,"s":"terapia-plomb","q":"Какие материалы относят к композиционным","o":["амальгамы и материалы на основе галлия","стеклоиономерные цементы, модифицированные добавлением металла","материалы на основе акриловых и эпоксидных пластмасс","цемент, модифицированный полимером","материалы с составными компонентами: органические мономеры и неорганические наполнители"],"a":4},{"n":68,"s":"terapia-plomb","q":"Классификация композитов по размеру частиц наполнителя","o":["микронаполненные, макронаполненные, мининаполненные, гибридные","микронаполненные, ненаполненные","для пломбирования передних зубов, для пломбирования жевательных поверхностей, универсальные","обычной (средней) плотности, высокой плотности (пакуемые), низкой плотности (текучие, жидкие)","ничего, из перечисленного выше"],"a":0},{"n":69,"s":"terapia-plomb","q":"Классификация композитов по клиническому назначению","o":["микронаполненные, макронаполненные, мининаполненные, гибридные","для пломбирования передних зубов, для пломбирования жевательных поверхностей, универсальные","только для пломбирования жевательных поверхностей","обычной (средней) плотности, высокой плотности (пакуемые), низкой плотности (текучие, жидкие)","ничего, из перечисленного выше"],"a":1},{"n":70,"s":"terapia-plomb","q":"Классификация композитов по плотности (консистенции, вязкости)","o":["микронаполненные, макронаполненные, мининаполненные, гибридные","для пломбирования передних зубов, для пломбирования жевательных поверхностей, универсальные","обычной (средней) плотности, высокой плотности (пакуемые), низкой плотности (текучие, жидкие)","обычной плотности","ничего, из перечисленного выше"],"a":2},{"n":71,"s":"terapia-plomb","q":"Микронаполненные композиты (микрофилы) характеризуются","o":["высокой прочностью и малой усадкой, но имеют низкую абразивную устойчивость и плохую цветостойкость","хорошо полируются, но имеют небольшую прочность и высокий коэффициент термического расширения","высокой прочностью и устойчивостью к стиранию, но плохо полируются","высокой прочностью и устойчивостью к стиранию, но плохо полируются","низкой прочностью и устойчивостью к стиранию"],"a":1},{"n":72,"s":"terapia-plomb","q":"Макронаполненные композиты (макрофилы) характеризуются","o":["высокой прочностью и малой усадкой, но имеют низкую абразивную устойчивость и плохую цветостойкость","хорошо полируются, но имеют небольшую прочность и высокий коэффициент термического расширения","высокой прочностью и устойчивостью к стиранию, но плохо полируются","высокой прочностью и устойчивостью к стиранию, но плохо полируются","низкой прочностью и устойчивостью к стиранию"],"a":0},{"n":73,"s":"terapia-plomb","q":"Гибридные композиты характеризуются","o":["низкой прочностью и устойчивостью к стиранию","высокой прочностью и малой усадкой, но имеют низкую абразивную устойчивость и плохую цветостойкость","хорошо полируются, но имеют небольшую прочность и высокий коэффициент термического расширения","высокой прочностью и устойчивостью к стиранию, но плохо полируются","высокой прочностью и устойчивостью к стиранию, а также хорошо полируются"],"a":4},{"n":74,"s":"terapia-plomb","q":"Основой современных композитов является","o":["эпоксидная смола","полиакриловая кислота","ортофосфорная кислота","БИСГМА","ортофосфорная кислота"],"a":3},{"n":75,"s":"terapia-plomb","q":"Макронаполненные композиты","o":["8-45 мкм (60% наполнения)","1-5 мкм (70% наполнения)","0,4-0,8 мкм (45% наполнения)","0,05-5 мкм (50% наполнения)","до 3,5 мкм (55-60% наполнения)"],"a":0},{"n":76,"s":"terapia-plomb","q":"Керметы–это","o":["амальгамы и материалы на основе галлия","стеклоиономерные цемент, модифицированный полимером","материалы на основе акриловых и эпоксидных пластмасс","цементы, модифицированные добавлением металла","материалы с составными компонентами: органические мономеры и неорганические наполнители"],"a":3},{"n":77,"s":"terapia-plomb","q":"Для реставрации передних зубов используют","o":["амальгаму","силикофосфатный цемент","силикатный цемент","композиты химического и светового отверждения","поликарбоксилатный цемент"],"a":3},{"n":78,"s":"terapia-plomb","q":"Время удаления (смывания водой) кислотного геля","o":["10 с","20 с","30 с","40 с","соответствует времени протравливания"],"a":4},{"n":79,"s":"terapia-plomb","q":"Износо-и цветостойкость обеспечивается","o":["сохранением поверхностного слоя, ингибированного кислородом","кондиционированием эмали","шлифованием и полированием","использованием адгезивной системы","пломбированием с использованием колпачков"],"a":2},{"n":80,"s":"terapia-plomb","q":"Протравливание, кондиционирование дентина проводится для:","o":["усиления бактерицидных свойств композитов","усиления краевого прилегания","удаления смазанного слоя","формирования гибридного слоя","сохранения смазанного слоя"],"a":2},{"n":81,"s":"terapia-plomb","q":"При отверждении химического композита полимеризационная усадка происходит в направлении","o":["дна кариозной полости","протравленной эмали","источника света","периферии","центра"],"a":4},{"n":82,"s":"terapia-plomb","q":"Наибольшей биосовместимостью с твердыми тканями обладают","o":["ормокеры","жидкотекучие композиты","пакуемые композиты","микрогибриды","макрофилы"],"a":0},{"n":83,"s":"terapia-plomb","q":"Адгезив (адгезивный агент, бонд, бондинг агент) предназначен","o":["для заполнения (герметизации) фиссур на жевательной поверхности моляров и премоляров","для осуществления связи между тканями зуба и пломбировочным материалом","для защиты обнаженной поверхности корня зуба от внешних воздействий","для заполнения краевых щелей, трещин и царапин поверхности пломбы","нет верного ответа"],"a":1},{"n":84,"s":"terapia-plomb","q":"Праймер-это вещество","o":["с высокой смачивающей способностью, облегчающее проникновение в поры и углубления дентина и эмали пломбировочного материала","обеспечивающее сцепление композита и дентина (базовой прокладки)","растворяющее минеральные структуры эмали","для лечения гиперестезии эмали","верно все, выше перечисленное"],"a":0},{"n":85,"s":"terapia-plomb","q":"Бонд–это вещество","o":["с высокой смачивающей способностью, облегчающее проникновение в поры и углубления дентина и эмали пломбировочного материала","обеспечивающее сцепление композита и дентина (базовой прокладкой)","растворяющее минеральные структуры эмали","для лечения гиперестезии эмали","верно все выше перечисленное"],"a":1},{"n":86,"s":"terapia-plomb","q":"Противопоказанием к применению фотокомпозитов является","o":["экссудативное воспаление маргинальной десны, кровоточивость","поддесневое распространение кариеса","низкая гигиена полости рта","верно 1) 2 ) 3)","непереносимость ультрафиолетовых лучей"],"a":3},{"n":87,"s":"terapia-plomb","q":"Результат объемной усадки фотокомпозита:","o":["краевая щель (дебондинг)","отломы стенок зуба","изменение цвета тканей зуба","воспаление десневого края","верно 1) и 2)"],"a":4},{"n":88,"s":"terapia-plomb","q":"Смазанный слой-это","o":["образуется на поверхности дентина при препарировании тканей зуба","формируется при проникновении адгезивной системы в дентинные трубочки и межколлагеновое пространство","образуется на поверхности дентина при пломбировании","образуется на поверхности эмали при препарировании тканей зуба","тонкий слой жидкости - «выпот» образуется на поверхности композита в результате усадки"],"a":0},{"n":89,"s":"terapia-plomb","q":"Гибридная зона-это","o":["образуется на поверхности дентина при препарировании тканей зуба","формируется при проникновении адгезивной системы в дентинные трубочки и межколлагеновое пространство","образуется на поверхности эмали и дентина при пломбировании","тонкий слой жидкости-«выпот» образуется на поверхности композита в результате усадки","образуется на поверхности дентина при пломбировании"],"a":1},{"n":90,"s":"terapia-plomb","q":"Усадка светоотверждаемого композита происходит в сторону","o":["источника света","полости зуба","вестибулярную","оральную","медиальную"],"a":0},{"n":91,"s":"terapia-plomb","q":"Слой, ингибированный кислородом (СИГ)","o":["образуется на поверхности дентина при препарировании тканей зуба","формируется при проникновении адгезивной системы в дентинные трубочки и межколлагеновое пространство","тонкий слой жидкости-«выпот» образуется на поверхности композита в результате усадки","образуется на поверхности эмали при препарировании тканей зуба","нет верного ответа"],"a":2},{"n":92,"s":"terapia-plomb","q":"Микроретенция пломбировочного материала–это","o":["фиксация пломбы за счет конвергенции стенок кариозной полости","фиксация пломбировочного материала в ретенционных пунктах","проникновение адгезива и пломбировочного материала в микропространства протравленной эмали","фиксация пломбировочного материала за счет адгезии","фиксация пломбы за счет пинов, постов"],"a":2},{"n":93,"s":"terapia-plomb","q":"Достоинства фотокомпозитных пломбировочных материалов","o":["соответствие цвета и прозрачности эмали и дентину зуба","цветостойкость","высокая прочность на истирание и сжатие","достаточное время для моделирования реставрации","все выше перечисленное"],"a":4},{"n":94,"s":"terapia-plomb","q":"Причина постпломбировочных болей при работе с композитами","o":["слишком длительное протравливание","образование краевой щели","пересушивание дентина","повреждение пульпы при препарировании или бактериальная инвазия в пульпу","верно все, выше перечисленное"],"a":4},{"n":95,"s":"terapia-plomb","q":"Причиной разгерметизации фотокомпозитной пломбы является","o":["одномоментная полимеризация больших объемов фотокомпозита","нерациональное направление пучка света","неправильное формирование кариозной полости","бприменение стеклоиономерного цемента в качестве прокладки","верно 1 ) 2 )"],"a":4},{"n":96,"s":"terapia-plomb","q":"Для повышения качества краевого прилегания пломбы проводят","o":["шлифование поверхности пломбы","полирование поверхности пломбы","постбондинг","ремтерапию прилежащих областей","верно все, выше перечисленное"],"a":4},{"n":97,"s":"terapia-plomb","q":"Наиболее «ценные» качества текучих композитов","o":["высокая прочность","отличные эстетические характеристики","высокая эластичность, тиксотропность","низкая полимеризационная усадка","высокая пространственная стабильность."],"a":2},{"n":98,"s":"terapia-plomb","q":"Тиксотропность–это","o":["способность к кристаллизации","способность к полимеризоваться","способность к реминерализации","способность стекать по наклонной поверхности","способность не стекать по наклонной поверхности"],"a":4},{"n":99,"s":"terapia-plomb","q":"Положительные свойства микрофилов","o":["хорошая полируемость и стойкость глянцевой поверхности","высокая цветостабильность","эластичность","низкий абразивный износ","верно все, выше перечисленное"],"a":4},{"n":100,"s":"terapia-plomb","q":"Требования, предъявляемые к временным пломбировочным материалам","o":["безвредность по отношению к твердым тканям зуба и тканям системы эндо-и периодонта","индифферентность к лекарственным препаратам","легкое введение в кариозную полость и выведение из нее","герметичность закрытия","верно все, выше перечисленное"],"a":4},{"n":101,"s":"endo","q":"Эндодонтия-раздел стоматологии, изучающий:","o":["манипуляции на тканях пародонта","строение и функцию эндодонта, методику и технику манипуляций в полости зуба при травме, патологических изменениях в пульпе, периодонте и по другим различным показаниям","технику препарирования кариозных полостей","лечение кариеса","лечение некариозных поражений зубов"],"a":1},{"n":102,"s":"endo","q":"Эндодонт-это","o":["комплекс тканей, включающий пульпу и дентин, которые связаны между собой морфологически и функционально","врач, занимающийся лечением корневых каналов","инструмент для вскрытия корневого канала","материал для пломбирования корневых каналов","метод определения рабочей длины корневого канала"],"a":1},{"n":103,"s":"endo","q":"Спредер (Spreader):","o":["изготовлен из термостойкой стали и предназначен для разогревания гуттаперчи","имеет цилиндрическую форму рабочей части и предназначен для вертикальной конденсации гуттаперчи","конусообразный инструмент округлого сечения с заостренной верхушкой, предназначен для латеральной конденсации гуттаперчи","имеет вид спирали и предназначен для введения силера в канал","скалер для снятия зубных отложений"],"a":2},{"n":104,"s":"endo","q":"Плаггер (Finger Plugger):","o":["изготовлен из термостойкой стали и предназначен для разогревания гуттаперчи","имеет цилиндрическую форму рабочей части и предназначен для вертикальной конденсации гуттаперчи","конусообразный инструмент округлого сечения с заостренной верхушкой, предназначен для латеральной конденсации гуттаперчи","имеет вид спирали и предназначен для введения силера в канал","скалер для снятия зубных отложений"],"a":1},{"n":105,"s":"endo","q":"Риминг эндодонтическая манипуляция, которая","o":["предполагает работу инструментами (K-reamer, K-file) путем их последовательного введения (пенетрации) в канал, вращения (ротации) и выведения (ретракции)","предполагает обтурацию корневого канала","предполагает выполнение продольных движений в корневом канале используют инструменты типа K-file или H-file","предполагает ирригацию корневого канала","предполагает измерение длины корневого канала методом бумажного штифта"],"a":0},{"n":106,"s":"endo","q":"Файлинг","o":["предполагает работу инструментами (K-reamer, K-file) путем их последовательного введения (пенетрации) в канал, вращения (ротации) и выведения (ретракции)","предполагает обтурацию корневого канала","предполагает выполнение продольных движений в корневом канале используют инструменты типа K-file или H-file","предполагает ирригацию корневого канала","предполагает измерение длины корневого канала табличным методом"],"a":2},{"n":107,"s":"endo","q":"«Step - back» метод","o":["пломбирования корневого канала","послойного удаление содержимого корневого канала от устья до верхушечного отверстия с последовательным использованием инструментов от большего размера к меньшему","препарирования от верхушки корня к устью и соответственно использовании инструментов от меньшего размера к большему","метод ирригации корневого канала","метод определения рабочей длины корневого канала"],"a":2},{"n":108,"s":"endo","q":"«Crown-down»","o":["метод ирригации корневого канала","послойного удаление содержимого корневого канала от устья до верхушечного отверстия с последовательным использованием инструментов от большего размера к меньшему","препарирования от верхушки корня к устью и соответственно использовании инструментов от меньшего размера к большему","пломбирования корневого канала","метод определения рабочей длины корневого канала"],"a":1},{"n":109,"s":"endo","q":"Ирригация","o":["лечебная манипуляция, заключающаяся в закупорке полого анатомического образования с нарушением его проходимости, пломбирование корневых каналов зуба, с использованием различных пломбировочных материалов","лечебная манипуляция, заключающаяся в очищение системы корневых каналов за счет химического растворения органических и неорганических остатков, а также механического их вымывания струей жидкости","лечебная манипуляция, заключающаяся в препарировании корневого канала","метод определения рабочей длины корневого канала","нет верного ответа"],"a":1},{"n":110,"s":"endo","q":"Метод латеральной конденсации","o":["пломбировании всей системы корневого канала (основного и дополнительных каналов, дельтовидных разветвлений)","предполагает герметичное трехмерное заполнение корневого канала без химического или термического размягчения гуттаперчи","верно 1,2","метод ирригации корневого канала","нет верного ответа"],"a":1},{"n":111,"s":"endo","q":"Метод вертикальной конденсации","o":["пломбировании всей системы корневого канала (основного и дополнительных каналов, дельтовидных разветвлений) под вертикальным давлением, разогретой гуттаперчей","предполагает герметичное трехмерное заполнение корневого канала без химического или термического размягчения гуттаперчи","верно 1,2","метод ирригации корневого канала","нет верного ответа"],"a":0},{"n":112,"s":"endo","q":"Эндонидл","o":["изделие медицинского назначения для препарирования корневого канала","это изделие медицинского предназначения, использующееся в процессе подготовки зубов к пломбированию, для орошения корневых каналов ирригационными растворами","изделие медицинского назначения для пломбирования коневого канала","изделие медицинского назначения для измерения длины корневого канала","изделие медицинского назначения для прохождения корневого канала"],"a":1},{"n":113,"s":"endo","q":"Обтурация","o":["лечебная манипуляция, заключающаяся в закупорке полого анатомического образования с нарушением его проходимости, пломбирование корневых каналов зуба, с использованием различных пломбировочных материалов","лечебная манипуляция, заключающаяся в очищение системы корневых каналов за счет химического растворения органических и неорганических остатков, а также механического их вымывания струей жидкости","лечебная манипуляция, заключающаяся в препарировании корневого канала","лечебная манипуляция, заключающаяся в прохождении корневого канала","нет верного ответа"],"a":0},{"n":114,"s":"endo","q":"Филлер–это","o":["твердеющие материал, предназначенный для заполнения пространств между штифтами и стенками корневого канала","твердые наполнители, вещества и средства, заполняющие просвет канала","верно 1,2","для скольжения эндодонтического инструмента и удаления смазанного слоя","нет верного ответа"],"a":1},{"n":115,"s":"endo","q":"Силер (эндогерментик, фиксирующий цемент)-это","o":["твердеющие материал, предназначенный для заполнения пространств между штифтами и стенками корневого канала","твердые наполнители, вещества и средства, заполняющие просвет канала","верно 1,2","для скольжения эндодонтического инструмента и удаления смазанного слоя","нет верного ответа"],"a":0},{"n":116,"s":"endo","q":"Для удаления корневой части (экстирпации) пульпы в хорошо проходимых корневых каналах используют инструменты:","o":["спредер","гуттаконденсор","иглу Миллера","пульпоэкстрактор","плаггер"],"a":3},{"n":117,"s":"endo","q":"Для удаления смазанного слоя в корневом канале наиболее целесообразно использовать:","o":["2% раствор хлоргекседина;","3% раствор перекиси водорода;","96° медицинский спирт;","ЭДТА 17-18% и 3% гипохлорит натрия","Дистиллированная вода"],"a":3},{"n":118,"s":"endo","q":"Наиболее признанным внутриканальным ирригантом, имеющим оптимальные очищающие и бактерицидные свойства, является:","o":["Перекись водорода","Гипохлорит натрия","Хлоргексидин","Раствор этилендиаминтетраацетата","Дистиллированная вода"],"a":1},{"n":119,"s":"endo","q":"Каналонаполнитель предназначен для:","o":["удаления пульпы","пломбирования каналов","распломбировки каналов","расширения каналов","измерения длины корневого канала"],"a":1},{"n":120,"s":"endo","q":"Для медикаментозной обработки корневого канала используют:","o":["3 % р-р гипохлорита натрия, 3 % р-р перекиси водорода, 2% р-р хлоргексидина","эфир","фосфорную кислоту","аскорбиновую кислоту","дистиллированную воду"],"a":0},{"n":121,"s":"endo","q":"Усиление очищающего действия промывания достигается наиболее:","o":["Применением ультразвуковых колебаний","Применением депофореза","Лазерного излучения","Диатермокоагуляции","Пальпация"],"a":0},{"n":122,"s":"endo","q":"Во время ирригации (промывании) канала обычно удаляются:","o":["Остатки пульпы","Кровь","Дентинные опилки","Все перечисленное","нет верного ответа"],"a":3},{"n":123,"s":"endo","q":"Для высушивания корневого канала используют:","o":["эфир для наркоза","ручной пустер","пистолет вода-воздух универсальной установки","сухие корневые турунды, бумажные штифты","нет верного ответа"],"a":3},{"n":124,"s":"endo","q":"Каковы задачи при использовании раббердама, оптидама, коффердама:","o":["Сухое, хорошо обозреваемое операционное поле","Асептика","Защита пациента от случайного проглатывания аспирации инструментов и материалов","Все перечисленное","Нет верного ответа"],"a":3},{"n":125,"s":"endo","q":"Ручка эндодонтического инструмента белого цвета, имеется геометрическое обозначение - трегольник. Что это за инструмент:","o":["К-ример №15","Н-файл №25","К-файл №20","К-файл №30","К-файл №40"],"a":0},{"n":126,"s":"endo","q":"Ручка эндодонтического инструмента черного цвета, имеется геометрическое обозначение - о. Что это за инструмент:","o":["К- ример №15","Н-файл №40","К-файл №20","К-файл №30","К-файл №35"],"a":1},{"n":127,"s":"endo","q":"Для химического расширения корневого канала, а также, для снижения риска заклинивания и отлома эндодонтического инструмента: используют:","o":["формалин","ЭДТА 17-18%","йодинол","глюконат кальция","дистиллированную воду"],"a":1},{"n":128,"s":"endo","q":"Гуттаперчевые штифты вводят в корневой канал для:","o":["пломбирования","расширения","оттока экссудата","дезинфекции канала","высушивания корневого канала"],"a":0},{"n":129,"s":"endo","q":"Символом ISO К-файла(K-File) является:","o":["квадрат","круг","трапеция","ромб","параллелепипед"],"a":0},{"n":130,"s":"endo","q":"Символом ISO Н-файла (H-File) является:","o":["квадрат","круг","трапеция","ромб","параллелограмм"],"a":1},{"n":131,"s":"endo","q":"Символом ISO К-римера (K-Reamer) является:","o":["квадрат","круг","треугольник","ромб","эллипс"],"a":2},{"n":132,"s":"endo","q":"Назовите правильную последовательность инструментов:","o":["Синий-15, Желтый-20, Красный-25, Белый-30, Зеленый-35, Черный-40","Белый-15, Желтый-20, Красный-25, Синий-30, Зеленый-35, Черный-40","Белый-15, Желтый-20, Красный-25, Черный-30, Зеленый–35, Синий-40","Черный-15, Зеленый-20, Синий-25, Красный-30, Желтый-35, Белый-40","Желтый-15, Красный-20, Белый-25, Зеленый-30, Черный-35, Синий 40"],"a":1},{"n":133,"s":"endo","q":"Какие характеристики инструментов входят в основу классификации ISO:","o":["материал рабочей части","тип хвостовика (ручки), тип инструмента","рабочая длина и диаметр инструмента","верно все перечисленное","нет верного ответа"],"a":3},{"n":134,"s":"endo","q":"Для достижения качественной дезинфекции корневого канала необходимо решение следующих задач:","o":["Удаление остатков пульпы и продуктов ее распада из системы корневых каналов;","Удаление смазанного слоя, за счет растворения и вымывания из корневого канала его органических и неорганических составляющих;","Разрушение биопленки и выведение ее из корневого канала, дезинфекция системы корневого канала, включая латеральные каналы, перешейки и дельты, профилактика повторного инфицирования корневого канала","верно все перечисленное","нет верного ответа"],"a":3},{"n":135,"s":"endo","q":"При использовании ультразвука в эндодонтии происходит:","o":["только механическая обработка корневого канала;","механическая обработка корневого канала, формирование корневого канала, химическая очистка корневого канала, дезинфекция корневого канала","только химическая очистка корневого канала","только формирование корневого канала","нет верного ответа"],"a":1},{"n":136,"s":"endo","q":"Необходимость дезинфекции корневых каналов обусловлена:","o":["сложной анатомией каналов","присутствием микроорганизмов во всех зонах канала","токсическим воздействием продуктов жизнедеятельности микроорганизмов на ткани пульпы и периодонт","верно все перечисленное","нет верного ответа"],"a":3},{"n":137,"s":"endo","q":"К филлерам для обтурации корневых каналов относятся следующие материалы:","o":["гуттаперча, штифты","АН-26 и АН Plus","ThermaSeal","Ketac-Endo","нет верного ответа"],"a":0},{"n":138,"s":"endo","q":"К силерам для обтурации корневых каналов относятся следующие материалы:","o":["гуттаперча","серебряные штифты","ThermaSeal, Ketac-Endo, АН-26 ,АН Plus","титановые штифты","нет верного ответа"],"a":2},{"n":139,"s":"endo","q":"Осложнением при эндодонтическом лечении является:","o":["расширение канала","пломбирование корневого канала до физиологического отверстия","перфорация корневого канала","создание конусности канала","нет верного ответа"],"a":2},{"n":140,"s":"endo","q":"Инструменты для определения длины корневого канала","o":["корневые иглы, римеры, файлы с органичителями для определения рабочей длины зуба рентгеноло¬гическим или электрометрическим методом","пульпаэкстракторы и рашпили","ProTaper, Mtwo","каналнаполнители, спредеры, плаггеры","зенкеры"],"a":0},{"n":141,"s":"endo","q":"Методы определения рабочей длины коневого канала","o":["табличный, электрометрический","анатомический, тактильный, метод «красной точки» («метод бумажного штифта»)","рентгенологический, метод субъективных ощущений","верно все","нет верного ответа"],"a":3},{"n":142,"s":"endo","q":"Инструменты для пломбирования корневого канала","o":["корневые иглы, римеры, файлы с органичителями для определения рабочей длины зуба рентгеноло¬гическим или электрометрическим методом","пульпаэкстракторы и рашпили","ProTaper, Mtwo","каналнаполнители, спредеры, плаггеры, гутта-конденсоры","бумажные штифты"],"a":3},{"n":143,"s":"endo","q":"Инструменты для прохождения и расширения корневого канала","o":["каналнаполнители, спредеры, плаггеры, гутта-конденсоры","пульпаэкстракторы и рашпили","стопперы, зенкеры","K-file, К-reamer K-flexofile, K-flexofile golden medium, K-Flex Option, Apical Reamer, Н- file, Safety Hedstroem, S-fail, File Nitiflex, ProFile, ProTaper, Mtwo, GT Rotary Files, FlexMaster","гутта-конденсоры"],"a":3},{"n":144,"s":"endo","q":"Апекслокатор-это","o":["инструмент для препарирования корневых каналов","инструмент для пломбирования корневых каналов","электронный инструмент для определения рабочей длины корневого канала","инструмент для высушивания корневых каналов","инструмент для расширения корневого канала"],"a":2},{"n":145,"s":"endo","q":"Гуттаперча существует в следующей форме","o":["альфа","бета","верно 1,2","верно 2","нет верного ответа"],"a":2},{"n":146,"s":"endo","q":"Бумажные штифты вводят в корневой канал для:","o":["пломбирования","расширения","оттока экссудата","высушивания","прохождения корневого канала"],"a":3},{"n":147,"s":"endo","q":"Последовательность этапов препарирования корневого канала","o":["изоляция рабочего поля, создание эндодонтического доступа, расширение устья корневого канала, прохождение корневого канала, расширение корневого канала, формирование корневого канала","создание эндодонтического доступа, расширение устья корневого канала, изоляция рабочего поля, формирование корневого канала, прохождение корневого канала, расширение корневого канала","формирование корневого канала, прохождение корневого канала, расширение корневого канала, создание эндодонтического доступа, расширение устья корневого канала, изоляция рабочего поля","расширение корневого канала, формирование корневого канала, изоляция рабочего поля, создание эндодонтического доступа, расширение устья корневого канала, прохождение корневого канала","расширение устья корневого канала, изоляция рабочего поля, формирование корневого канала, прохождение корневого канала, расширение корневого канала, создание эндодонтического доступа"],"a":0},{"n":148,"s":"endo","q":"Апикально-корональные методы препарирования:","o":["стандартный (традиционный), метод Roane (balanced forces)","метод \"step back\"","антикурватурный, техника Lightspeed","верно все","нет верного ответа"],"a":3},{"n":149,"s":"endo","q":"Коронально-апикальные методы препарирования:","o":["метод \"crown down\"","метод Double flared","метод Canal Master","верно все","нет верного ответа"],"a":3},{"n":150,"s":"endo","q":"Эффективность ирригации корневого канала раствором гипохлорита натрия можно повысить:","o":["увеличив объем ирриганта и подогрев раствор до 37-40°С, используя ультразвук","используя несколько ирригантов одновременно","максимально расширив устьевую часть корневого канала","использовать заморозку","нет верного ответа"],"a":0},{"n":151,"s":"prof","q":"Зубное отложение, располагающееся под маргинальной десной, невидимое при визуальном осмотре, плотное и твердое, темно-коричневого или зелено-черного цвета, плотно прикрепленное к поверхности зуба - это:","o":["кутикула","пелликула","зубной налет","поддесневой зубной камень","наддесневой зубной камень"],"a":3},{"n":152,"s":"prof","q":"Зубное отложение, располагающееся над десневым краем, обычно белого или беловато-желтого цвета, твердой или глинообразной консистенции-это:","o":["мягкий зубной налет","налет курильщика","поддесневой зубной камень","наддесневой зубной камень","кутикула"],"a":3},{"n":153,"s":"prof","q":"Определение гигиенического состояния полости рта, обучение пациента правильной методике чистки зубов и самостоятельная чистка зубов пациентом под контролем врача подразумевает понятие:","o":["контролируемой чистки зубов","стоматологического просвещения","профессиональной гигиены полости рта","индивидуальной гигиены полости рта","профилактического осмотра"],"a":0},{"n":154,"s":"prof","q":"Индивидуальная гигиена полости рта осуществляется:","o":["медицинской сестрой","врачом-стоматологом","пациентом","гигиенистом стоматологическим","ассистентом стоматолога"],"a":2},{"n":155,"s":"prof","q":"Профессиональная гигиена полости рта осуществляется:","o":["медицинской сестрой","врачом-пародонтологом, врачом-стоматологом, гигиенистом стоматологическим","пациентом","ассистентом врача-стоматолога","нет верного ответа"],"a":1},{"n":156,"s":"prof","q":"Для выявления зубного налета (зубных отложений) используется метод:","o":["электроодонтодиагностики","пальпации","микробиологический","окрашивания (зондирования)","перкуссии"],"a":3},{"n":157,"s":"prof","q":"Удаление зубных отложений в стоматологической практике осуществляется для профилактики:","o":["зубочелюстных аномалий","воспалительных заболеваний пародонта, основных стоматологических заболеваний","профилактика переломов ЧЛО","профилактика заболеваний ВНЧС","нет верного ответа"],"a":1},{"n":158,"s":"prof","q":"Профессиональную гигиену необходимо проводить не менее чем:","o":["1 раз в 6 месяцев","1 раз в 2 года","1 раз в 5 лет","1 раз в 10 лет","1 раз в 15 лет"],"a":0},{"n":159,"s":"prof","q":"Электрические инструменты для удаления зубных отложений","o":["скейлер, кюрета, долото, рашпиль","ультразвуковые (магнитострикционные и пьезоэлектрические), звуковые","зонд пародонтологический","штопфер","корневая игла"],"a":1},{"n":160,"s":"prof","q":"Ручные инструменты для удаления зубных отложений","o":["скейлер, кюрета, долото, рашпиль","бор","зонд пародонтологический","штопфер","стоппер"],"a":0},{"n":161,"s":"prof","q":"Аппарат для снятия пигментированного зубного налета методом «Air-flow»","o":["«Prophyflex»","«Апекслокатор»","«Пьезон-мастер»","«Кавитрон»","«Эндоэст»"],"a":0},{"n":162,"s":"prof","q":"При удалении зубных отложений с поверхности ортопедических конструкций используют инструменты:","o":["пластиковые","твердосплавные","титановые","специальных инструментов нет","деревянные"],"a":0},{"n":163,"s":"prof","q":"Аппарат для снятия твердых зубных отложений ультразвуковым методом:","o":["«Пьезон-Мастер», «Кавитрон»","«Апекслокатор»","«Эндоэт»","«X-Smart»","«Fotosan»"],"a":0},{"n":164,"s":"prof","q":"Ирригатор-это медицинский прибор для","o":["эффективной чистки полости рта в домашних условиях, обеспечивающий очищение труднодоступных поверхностей зубов, массажа десен","определения чувствительности зубов","определения степени кровоточивости десен","диагностики кариеса","удаления пульпы зуба"],"a":0},{"n":165,"s":"prof","q":"Межзубные ёршики-это","o":["щетки, предназначенные для проведения гигиенических манипуляций в труднодоступных местах, на контактных поверхностях зубов, куда обычная щетка проникнуть не может","медицинские приборы для диагностики кариеса","медицинские приборы для определения степени кровоточивости десен","медицинские приборы для диагностики кариеса","для удаления пульпы зуба"],"a":0},{"n":166,"s":"prof","q":"Силовой выступ (активный выступ щетины) имеется у зубных щеток для:","o":["определения эффективности чистки зубов","улучшения эстетического вида","определения срока годности щетки","очищения дистальной поверхности последнего зуба в зубном ряду","нет верного ответа"],"a":3},{"n":167,"s":"prof","q":"Резиновые вставки, расположенные по боковым поверхностям и посередине зубной щетки, предназначены для:","o":["массажа десен и полировки эмали зубов","улучшения эстетического вида","определения срока годности","предотвращения образования микробов на щетке","снятия чувствительности зубов"],"a":0},{"n":168,"s":"prof","q":"Зубная щетка с V-образным углублением предназначена для:","o":["ежедневного ухода за полостью рта детей до 6 лет","очищения дистальной поверхности последнего зуба в зубном ряду","очищения межзубных промежутков","ухода за полостью рта пациентов с брекет-системами","для съемных ортопедических конструкций"],"a":3},{"n":169,"s":"prof","q":"Зубная щетка подлежит замене в среднем 1 раз в:","o":["1,5-2 месяца","6 месяцев","1 год","5 лет","10 лет"],"a":0},{"n":170,"s":"prof","q":"Индикаторные щетинки имеются у зубных щеток для:","o":["определения эффективности чистки зубов","улучшения эстетического вида","определения срока годности щетки","наиболее эффективного очищения межзубных промежутков","нет верного ответа"],"a":2},{"n":171,"s":"prof","q":"Для очищения контактных поверхностей зубов от налета наиболее целесообразно использовать:","o":["флоссы, межзубные ёршики","жевательные резинки","корневые иглы","вращательные щетки с полировочной пастой","нет верного ответа"],"a":0},{"n":172,"s":"prof","q":"Противокариозное действие зубных паст преимущественно обусловлено введением в их состав:","o":["карбамида","экстрактов лекарственных растений","фторидов, соединения кальция","хлоргексидина","нет верного ответа"],"a":2},{"n":173,"s":"prof","q":"Для уменьшения кровоточивости десен пациентам следует рекомендовать использовать зубную пасту, содержащую:","o":["экстракты лекарственных растений, солевые добавки","карбонат кальция","хлорид стронция","фторид натрия","нет верного ответа"],"a":0},{"n":174,"s":"prof","q":"Для снижения чувствительности твердых тканей зубов в состав зубных паст в качестве активного компонента вводят:","o":["экстракты лекарственных растений, солевые добавки","хлорид стронция, нитрат калия, гидроксиапатит","ферменты, витамины","бикарбонат натрия, карбамид","нет верного ответа"],"a":1},{"n":175,"s":"prof","q":"Витамины А и Е вводят в состав зубных паст для:","o":["профилактики кариеса","ускорения регенерации слизистой оболочки полости рта","улучшения общего состояния организма","снижения чувствительности твердых тканей зубов","нет верного ответа"],"a":1},{"n":176,"s":"prof","q":"Индекс RDA-это","o":["показатель образивности, определяющий способность зубной пасты нарушать структуру зубной эмали и дентина","гигиенический индекс","индекс кровоточивости дёсен","индекс оценки кариеса зубов","нет верного ответа"],"a":0},{"n":177,"s":"prof","q":"Обследование пациента начинают с применения методов:","o":["рентгенологических","лабораторных","основных","цитологических","нет верного ответа"],"a":2},{"n":178,"s":"prof","q":"К основным методам обследования относятся:","o":["ЭОД, рентгенография","осмотр, ЭОД","опрос, рентгенография","опрос, осмотр","фотография"],"a":3},{"n":179,"s":"prof","q":"Опрос пациента начинается с выяснения:","o":["истории жизни","жалоб","перенесенных заболеваний","анамнеза заболевания","нет верного ответа"],"a":1},{"n":180,"s":"prof","q":"При опросе стоматологического больного выясняют:","o":["жалобы больного","историю данного заболевания","историю жизни больного","все ответы верны","нет верного ответа"],"a":3},{"n":181,"s":"prof","q":"Осмотр пациента начинают с:","o":["определения прикуса","внешнего осмотра","осмотра зубных рядов","перкуссии зубов","нет верного ответа"],"a":1},{"n":182,"s":"prof","q":"Слизистая оболочка полости рта в норме:","o":["бледно-розового цвета, равномерно увлажнена, без патологических изменений","ярко-красного цвета, обильно увлажнена","гиперемирована, отечна","бледно-розового цвета, сухая","цианотична"],"a":0},{"n":183,"s":"prof","q":"При осмотре слизистой оболочки полости рта изучают:","o":["цвет слизистой оболочки, влажность слизистой оболочки","прикус","дефекты зубных рядов","форму зубов","наличие родимых пятен на коже лица"],"a":0},{"n":184,"s":"prof","q":"К лимфатическим узлам челюстно-лицевой области относятся:","o":["поднижнечелюстные, подбородочные","подмышечные","локтевые","паховые","нет верного ответа"],"a":0},{"n":185,"s":"prof","q":"При обследовании лимфатических узлов применяют метод:","o":["аускультации","перкуссии","зондирования","пальпации","«бумажных штифтов»"],"a":3},{"n":186,"s":"prof","q":"Подвижность зубов определяют с помощью инструмента:","o":["пинцета","экскаватора","шпателя","углового зонда","каналонаполнителя"],"a":0},{"n":187,"s":"prof","q":"Перкуссию зуба проводят с использованием стоматологического инструмента","o":["зеркало","обратная сторона стоматологического зонда","экскаватор","шпатель","плаггер"],"a":1},{"n":188,"s":"prof","q":"При внешнем осмотре лица пациента врач отмечает:","o":["целостность зубного ряда","цвет волос, цвет глаз","симметрию лица, носогубные складки, цвет кожи","пигментные пятна, цвет волос","нет верного ответа"],"a":2},{"n":189,"s":"prof","q":"При осмотре полости рта зондирование зубов проводят:","o":["в области контактных поверхностей","в фиссурах","в пришеечной области","по всем поверхностям","не проводят"],"a":3},{"n":190,"s":"prof","q":"Зондирование дает возможность","o":["определить глубину пародонтального кармана, обнаружить кариозную полость, выявить сообщение кариозной полости с полостью зуба","оценить состояние верхушечного периодонтита","выявить патологию прикуса","определить состояние кровотока в зубах, челюстях и мягких тканях","нет верного ответа"],"a":0},{"n":191,"s":"prof","q":"Рентгенография позволяет определить","o":["скрытые кариозные полости, положение зубов и их взаимоотношение с тканями челюсти","состояние пульпы","состояние кровотока в зубах, челюстях, мягких тканях","определить гигиенический статус пациента","нет верного ответа"],"a":0},{"n":192,"s":"prof","q":"Электроодонтодиагностика (ЭОД)-это","o":["определение оксигенации тканей","исследование микроциркуляции в слизистой оболочке рта при визуальном наблюдении","определение реакции нервных рецепторов пульпы на электрический ток","исследование сосудов пародонта, основанное на графической регистрации пульсовых колебаний электрического сопротивления тканей пародонта","основан на изучении структурных особенностей клеточных элементов и их конгломератов"],"a":2},{"n":193,"s":"prof","q":"Цитологический метод","o":["основан на изучении структурных особенностей клеточных элементов и их конгломератов","определение локальногокровотока на основании пульсовых изменений оптической плотности ткани.","оценка эффективности работы жевательного аппарата","изучения особенностей строения височно-нижнечелюстного сустава и выявления болезненных изменений","определение реакции нервных рецепторов пульпы на электрический ток"],"a":0},{"n":194,"s":"prof","q":"Наиболее информативный метод для оценки качества пломбирования корневых каналов зубов верхней и нижней челюсти","o":["дентальная рентгенография","реопародонтография","телерентгенография;","рентгенокинематография","нет верного ответа"],"a":0},{"n":195,"s":"prof","q":"Наиболее информативный метод для выявления морфологии элементов височно- нижнечелюстного сустава","o":["дентальная рентгенография","ортопантомография","телерентгенография","томография","перкуссия"],"a":3},{"n":196,"s":"prof","q":"При электроодонтометрии применяется сила тока","o":["от 0 до 150 мкА","от 0,1 до 0,9 мкА","от 10 до 50 мкА","от 50 до 1022 мкА","от 1022 до 2000 мкА"],"a":0},{"n":197,"s":"prof","q":"Стандартный диагностический набор инструментов на стоматологическом приеме","o":["стоматологический лоток, зеркало, зонд, пинцет","стоматологический лоток, зеркало, зонд, боры","стоматологический лоток, зеркало, боры, K-File 35-40, H-File 25-30","зеркало, боры, K-File 35-40, H-File 25-30","боры, K-File, пульпаэкстракторы"],"a":0},{"n":198,"s":"prof","q":"Медицинская документация, для идентификации пациента, описывающая особенности состояния и изменения его здоровья","o":["медицинская карта стоматологического больного","информированное добровольное согласие","договор на оказание медицинских услуг","согласие на обработку персональных данных","бланк обследования на сифилис"],"a":0},{"n":199,"s":"prof","q":"Кто ведет медицинскую документацию на стоматологическом приёме","o":["медсестра, ассистент","пациент, ассистент","врач стоматолог","врач, пациент","нет верного ответа"],"a":2},{"n":200,"s":"kids","q":"Закладка зубной пластинки происходит в период внутриутробного развития плода на неделе:","o":["6-7","8-9","10-16","17-20","21-30"],"a":0},{"n":201,"s":"kids","q":"Из эпителия зубного зачатка образуются ткани зуба:","o":["эмаль, Насмитова оболочка","дентин, пульпа","цемент","периодонт","кость альвеолы"],"a":0},{"n":202,"s":"kids","q":"Из мезенхимы зубного сосочка образуются:","o":["эмаль","дентин, пульпа","цемент","периодонт","кость альвеолы"],"a":1},{"n":203,"s":"kids","q":"Из мезенхимы зубного мешочка образуются:","o":["эмаль","дентин","цемент, периодонт","Насмитова оболочка","пульпа зуба"],"a":2},{"n":204,"s":"kids","q":"Минерализация временных зубов начинается:","o":["в I половине внутриутробного развития","в II половине внутриутробного развития","в I полугодии после рождения","во II полугодии после рождения","сразу после рождения"],"a":1},{"n":205,"s":"kids","q":"Минерализация постоянных резцов и клыков начинается:","o":["на 17 неделе внутриутробного развития","в конце внутриутробного периода или в первые недели после рождения","1 во втором полугодии после рождения","в 2,5-3,5 года","в 4-5 лет"],"a":2},{"n":206,"s":"kids","q":"Минерализация премоляров начинается:","o":["в конце внутриутробного периода","в первые недели после рождения","во втором полугодии после рождения","в 2,5-3,5 года","в 4-5 лет"],"a":3},{"n":207,"s":"kids","q":"Минерализация первых постоянных моляров начинается:","o":["в конце внутриутробного периода или в первые недели после рождения","во втором полугодии после рождения","на втором году жизни","в 2-3 года","в 4-5 лет"],"a":0},{"n":208,"s":"kids","q":"Минерализация вторых постоянных моляров начинается:","o":["в конце внутриутробного периода или в первые недели после рождения","во втором полугодии после рождения","в 2,5-3,5 года","в 4-5 лет","в 5-6 лет"],"a":2},{"n":209,"s":"kids","q":"К концу первого года у здорового ребенка должно прорезаться зубов не менее:","o":["2","4","6","8","10"],"a":4},{"n":210,"s":"kids","q":"К концу второго года жизни у здорового ребенка должны прорезаться зубы:","o":["все временные","только нижние центральные временные резцы","все временные резцы","временные передние зубы","временные передние зубы и первые моляры"],"a":3},{"n":211,"s":"kids","q":"Корни временных резцов заканчивают формирование к:","o":["2 годам","3 годам","4 годам","5 годам","6 годам"],"a":0},{"n":212,"s":"kids","q":"Корни временных клыков формируются к:","o":["2 годам","3 годам","4 годам","5 годам","6 годам"],"a":3},{"n":213,"s":"kids","q":"Корни временных моляров формируются к:","o":["2 годам","3 годам","4 годам","5 годам","6 годам"],"a":2},{"n":214,"s":"kids","q":"Период «физиологического покоя» для корней временных зубов длится:","o":["1 год","1,5-2 года","2,5-3 года","3,5-4 года","4,5-5 лет"],"a":2},{"n":215,"s":"kids","q":"Патологическая резорбция корней чаще наблюдается:","o":["в интактных зубах с живой пульпой","при среднем кариесе","при хроническом периодонтите","при хроническом фиброзном пульпите","при хроническом гангренозном пульпите"],"a":2},{"n":216,"s":"kids","q":"Физиологическая резорбция корней временных зубов начинается:","o":["вскоре после прорезывания зубов","в среднем через 1 год после прорезывания зубов","в среднем через 2 года после прорезывания","в среднем через 3 года после прорезывания зубов","в среднем через 3 года после окончания формирования корней зубов"],"a":4},{"n":217,"s":"kids","q":"Пришеечная область временных резцов минерализуется у ребенка:","o":["до рождения","в первые 3-4 месяца после рождения","сразу после прорезывания зуба","к концу первого года жизни","к 1,5 годам"],"a":1},{"n":218,"s":"kids","q":"Ростковая зона корня на рентгенограмме определяется как очаг разрежения кости:","o":["с четкими контурами у верхушки корня с узким каналом","ограниченного по периферии компактной пластинкой у верхушки корня с широким каналом","с нечеткими контурами пламяобразных очертаний у верхушки корня с широким каналом","с нечеткими контурами пламяобразных очертаний у верхушки корня с узким каналом","на рентгенограмме не определяется"],"a":1},{"n":219,"s":"kids","q":"Корни постоянных резцов и первых моляров заканчивают свое формирование к:","o":["10 годам","11 годам","12 годам","13 годам","15 годам"],"a":0},{"n":220,"s":"kids","q":"Корни премоляров заканчивают свое формирование к:","o":["10 годам","12 годам","13 годам","14 годам","15 годам"],"a":1},{"n":221,"s":"kids","q":"Толщина эмали после прорезывания зуба с увеличением возраста ребенка:","o":["увеличивается в результате функционирования энамелобластов","не изменяется, т.к. энамелобласты после формирования коронки отсутствуют","уменьшается в результате физиологического стирания","увеличивается в результате проведения реминерализующей терапии","увеличивается в результате функционирования одонтобластов"],"a":2},{"n":222,"s":"kids","q":"Толщина дентина после прорезывания зуба с увеличением возраста ребенка:","o":["увеличивается в результате функционирования одонтобластов","увеличивается в результате функционирования энамелобластов","не изменяется, т.к. одонтобласты после формирования коронки отсутствуют","уменьшается в результате физиологического стирания","увеличивается в результате проведения реминерализующей терапии"],"a":0},{"n":223,"s":"kids","q":"Корень в стадии несформированной верхушки на рентгенограмме проецируется:","o":["нормальной длины, с заостренной верхушкой, апикальное отверстие узкое","нормальной длины, с заостренной верхушкой, апикальное отверстие широкое","короче нормальной длины, корневой канал узкий","короче нормальной длины, корневой канал широкий, расширяющийся у верхушки корня","нормальной длины, периодонтальная щель у верхушки корня широкая"],"a":3},{"n":224,"s":"kids","q":"Корень в стадии незакрытой верхушки на рентгенограмме проецируется:","o":["нормальной длины, С заостренной верхушкой, апикальное отверстие узкое","нормальной длины, с заостренной верхушкой, апикальное отверстие широкое","короче нормальной длины, корневой канал узкий","короче нормальной длины, корневой канал широкий, расширяющийся у верхушки корня","нормальной длины, апикальное отверстие узкое, периодонтальная щель у верхушки корня широкая"],"a":1},{"n":225,"s":"kids","q":"Корни постоянных вторых моляров заканчивают свое формирование к:","o":["10 годам","12 годам","13 годам","15 годам","16 годам"],"a":3},{"n":226,"s":"kids","q":"Сведения об антенатальном периоде развития обязательно выясняются при обследовании детей возраста:","o":["любого","Ясельного","дошкольного","младшего школьного","подросткового"],"a":1},{"n":227,"s":"labor","q":"Площадь стоматологического кабинета должна составлять минимально на одно кресло (м2):","o":["18","16,5","15","14","9"],"a":3},{"n":228,"s":"labor","q":"Высота потолка в стоматологическом кабинета должна быть не менее (м):","o":["4,5","3,3","3,0","2,8","2,0"],"a":2},{"n":229,"s":"labor","q":"Стерилизация инструментов в сухожаровом шкафу проводится при температуре:","o":["125°С - 45 мин","160°С-40 мин","180°С-45 мин","180°С-60 мин","200°С-90 мин"],"a":3},{"n":230,"s":"labor","q":"Методом химической (холодной) стерилизации обрабатывают:","o":["зеркала, изделия из стекла","наконечники","боры","одноразовые шприц","перевязочный материал"],"a":1},{"n":231,"s":"labor","q":"В сухожаровом шкафу стерилизуются инструменты:","o":["пинцет, зонд","зеркало, пинцет","зонд, шприц","зеркало, шприц","ватные шарики"],"a":0},{"n":232,"s":"labor","q":"В глассперленовом стерилизаторе обрабатываются:","o":["лотки","эндодонтический инструментарий","шовный материал","зеркала","наконечники"],"a":1},{"n":233,"s":"labor","q":"Целью использования аппарата «Ассистина» является:","o":["стерилизация наконечников","предстерилизационная очистка и смазывание наконечников","дезинфекция боров","дезинфекция эндодонтического инструментария","стерилизация боров"],"a":1},{"n":234,"s":"labor","q":"Для внесения амальгамы в кариозную полость необходим инструмент:","o":["штопфер","шпатель","финир","полир","амальгамотрегер"],"a":4},{"n":235,"s":"labor","q":"Стены в стоматологическом кабинете, согласно существующим нормативам, покрывают:","o":["обоями","побелкой","керамической плиткой","гобеленом","пластиком"],"a":2},{"n":236,"s":"labor","q":"Окна в стоматологическом кабинете ориентируют на:","o":["юг","север","восток","запад","юго-запад"],"a":1},{"n":237,"s":"labor","q":"После использования боры помещают в:","o":["дезинфицирующий раствор","сухожаровой шкаф","глассперленовый стерилизатор","«Терминатор»","автоклав"],"a":0},{"n":238,"s":"labor","q":"С помощью амидопириновой пробы определяют:","o":["остатки крови на инструментах","остатки моющих средств","стерильность инструментов","наличие жира","наличие углеводов"],"a":0},{"n":239,"s":"labor","q":"Стоматологические зеркала стерилизуются методом химической стерилизации по времени (часов):","o":["1-2","2-3","3-4","4-5","5-6"],"a":0},{"n":240,"s":"labor","q":"Стерильность инструментов после химической стерилизации сохраняется в растворе:","o":["1 час","2 часа","3 часа","сутки","2 суток"],"a":3},{"n":241,"s":"labor","q":"В глассперленовом стерилизаторе стерилизуют:","o":["стоматологические зеркала","боры, эндодонтический инструментарий","вату","белье","оттиски"],"a":1},{"n":242,"s":"prof","q":"Предоставление населению любых познавательных возможностей для самооценки и выработки правил поведения и привычек, максимально исключающих факторы риска возникновения стоматологических заболевший и поддерживающих приемлемый уровень стоматологического здоровья-это:","o":["стоматологическое просвещение","анкетирование населения","первичная профилактика стоматологических заболеваний","ситуационный анализ","профессиональная гигиена"],"a":0},{"n":243,"s":"prof","q":"Активным методом стоматологического просвещения является:","o":["издание научно-популярной литературы","проведение выставок средств гигиены рта","занятия по обучению гигиене рта в группе детского сада","телевизионная реклама","издание рекламных буклетов средств гигиены рта"],"a":2},{"n":244,"s":"prof","q":"Методы стоматологического просвещения, предполагающие заинтересованное участие населения и наличие обратной связи, являются:","o":["активными","пассивными","индивидуальными","групповыми","массовыми"],"a":0},{"n":245,"s":"prof","q":"Анкетирование дает возможность оценить:","o":["уровень знаний населения о профилактике стоматологических заболеваний","гигиеническое состояние рта пациентов","качество оказания стоматологической помощи населению","уровень стоматологического здоровья населения","качество работы фирм-производителей средств гигиены рта"],"a":0},{"n":246,"s":"prof","q":"К пассивным формам стоматологического просвещения относится:","o":["проведение «урока здоровья» в школе","беседа с пациентом на стоматологическом приеме '","занятия по обучению гигиене рта в группе детского сада","лекции по профилактике стоматологических заболеваний с последующей дискуссией","телевизионная реклама"],"a":4},{"n":247,"s":"prof","q":"Объективную оценку эффективности стоматологического просвещения проводят по:","o":["определению гигиенического состояния рта пациентов","результатам анкетирования населения","количеству стоматологических организаций","количеству поставленных пломб","количеству и качеству рекламы средств гигиены рта в СМИ"],"a":0},{"n":248,"s":"prof","q":"Субъективную оценку эффективности стоматологического просвещения проводят по:","o":["определению гигиенического состояния рта пациентов","результатам анкетирования населения","количеству стоматологических организаций","количеству поставленных пломб","количеству и качеству рекламы средств гигиены рта в СМИ"],"a":1},{"n":249,"s":"prof","q":"Форма проведения стоматологического просвещения зависит от:","o":["возраста","гигиенического состояния рта пациента","стоматологического статуса пациента","стоматологической заболеваемости населения региона","уровня стоматологической помощи населению"],"a":0},{"n":250,"s":"prof","q":"Для эффективной профилактики стоматологических заболеваний у детей необходимо проводить первый профилактический осмотр в возрасте:","o":["2 месяцев","6 месяцев","1 года","3 лет","5 лет"],"a":1},{"n":251,"s":"prof","q":"На профилактический осмотр дети и взрослые должны приходить не реже:","o":["1 раза в месяц","2 раз в год","1 раза в год","1 раза в 2 года","только при наличии стоматологических заболеваний"],"a":1},{"n":252,"s":"prof","q":"Гигиеническое воспитание детей дошкольного возраста должно проводиться в форме:","o":["игры","урока","беседы","лекции","рекламы"],"a":0},{"n":253,"s":"prof","q":"Проведение беседы с пациентом по вопросам гигиены рта на стоматологическом приеме-это форма проведения стоматологического просвещения:","o":["индивидуальная","групповая","массовая","популяционная","комплексная"],"a":0},{"n":254,"s":"prof","q":"«Урок здоровья» в организованном детском коллективе-это форма проведения стоматологического просвещения:","o":["индивидуальная","групповая","массовая","популяционная","комплексная"],"a":1},{"n":255,"s":"prof","q":"Телевизионная реклама средств гигиены рта-это форма проведения стоматологического просвещения:","o":["индивидуальная","групповая","массовая","региональная","комплексная"],"a":2},{"n":256,"s":"prof","q":"Целью стоматологического просвещения является:","o":["изучение стоматологической заболеваемости населения","выявление факторов риска возникновения стоматологических заболеваний","выявление среди населения групп риска возникновения стоматологических заболеваний","определение уровня гигиены рта среди различных контингентов населения","мотивация населения к поддержанию стоматологического здоровья"],"a":4},{"n":257,"s":"prof","q":"Практическим этапом стоматологического просвещения является:","o":["знание","понимание","убеждение","навык","все перечисленное"],"a":3},{"n":258,"s":"prof","q":"Для получения информации об уровне знаний населения по вопросам возникновения и предупреждения стоматологических заболеваний проводит: с","o":["осмотр рта","обучение правилам гигиены рта","анкетирование","рекламные акции средств гигиены","лекции по вопросам профилактики стоматологических заболеваний"],"a":2},{"n":259,"s":"prof","q":"Визуально-ориентированным детям для наиболее эффективного обучения правилам гигиены рта необходимо:","o":["наличие красочно оформленных наглядных пособий у","подробное объяснение материала","тщательная отработка навыков на моделях и в полости рта","составление ребусов и логических задач","присутствие родителей"],"a":0},{"n":260,"s":"prof","q":"Аудиально-ориентированным детям для наиболее эффективного обучения правилам гигиены рта необходимо:","o":["наличие красочно оформленных наглядных пособий","подробное объяснение материала","тщательная отработка навыков на моделях и во рту","составление ребусов и логических задач","присутствие родителей"],"a":1},{"n":261,"s":"prof","q":"Кинестетически-ориентированным детям для наиболее эффективного обучения правилам гигиены рта необходимо:","o":["наличие красочно оформленных наглядных пособий","подробное объяснение материала","тщательная отработка навыков на моделях и во рту","составление ребусов и логических задач","присутствие родителей"],"a":2},{"n":262,"s":"proped","q":"Обследование пациента начинают с применения методов:","o":["рентгенологических","лабораторных","термометрических","основных","цитологических"],"a":3},{"n":263,"s":"proped","q":"Осмотр пациента начинают с:","o":["заполнения зубной формулы","определения прикуса","внешнего осмотра","осмотра зубных рядов","перкуссии зубов"],"a":2},{"n":264,"s":"proped","q":"Глубина десневого желобка равна (мм):","o":["0,1-0,2","0,5-1","2-3","3-4","4-5"],"a":0},{"n":265,"s":"proped","q":"При внешнем осмотре лица пациента врач отмечает:","o":["тургор кожи, цвет глаз","симметрию лица, носогубные складки, цвет кожи","форму носа, цвет глаз","пигментные пятна, цвет волос","целостность зубного ряда"],"a":1},{"n":266,"s":"proped","q":"При осмотре рта зондирование зубов проводят:","o":["по всем поверхностям","в пришеечной области","в области контактных поверхностей","в фиссурах","в области бугров"],"a":0},{"n":267,"s":"kids","q":"Для челюстных костей детского возраста характерны следующие анатомические особенности:","o":["губчатое вещество преобладает над компактным, слабо минерализовано, хорошо васкуляризировано","компактный слой преобладает над губчатым веществом, которое хорошо минерализовано, слабо васкуляризировано","компактный слой преобладает над губчатым, слабо минерализован и васкуляризирован","компактное и губчатое вещество представлены поровну","губчатое вещество преобладает над компактным, хорошо минерализовано, слабо васкуляризировано"],"a":0},{"n":268,"s":"kids","q":"К моменту рождения нижняя челюсть ребенка занимает положение по отношению к верхней:","o":["нейтральное","мезиальное","дистальное","латеральное","вариабельное"],"a":2},{"n":269,"s":"kids","q":"Во временной окклюзии форма зубных рядов соответствует:","o":["полукругу","полуэллипсу","параболе","трапеции","прямоугольнику"],"a":0},{"n":270,"s":"kids","q":"Форма верхней зубной дуги в постоянной окклюзии соответствует:","o":["полукругу","полуэллипсу","параболе","трапеции","прямоугольнику"],"a":1},{"n":271,"s":"kids","q":"Форма нижней зубной дуги в постоянной окклюзии соответствует:","o":["полукругу","полуэллипсу","параболе","трапеции","прямоугольнику"],"a":2},{"n":272,"s":"kids","q":"Вестибулярное прорезывание верхних постоянных клыков встречается при:","o":["укороченной уздечке верхней губы","недостатке места в зубном ряду","множественном кариесе","флюорозе","гингивите"],"a":1},{"n":273,"s":"kids","q":"Несмыкание передних зубов у детей 2-3 лет может быть обусловлено:","o":["нарушением жевания","неправильной осанкой","сосанием соски","прорезыванием зубов","бруксизмом"],"a":2},{"n":274,"s":"prof","q":"Предоставление населению любых познавательных возможностей для самооценки и выработки правил поведения и привычек, максимально исключающих факторы риска возникновения стоматологических заболевший и поддерживающих приемлемый уровень стоматологического здоровья-это:","o":["стоматологическое просвещение","анкетирование населения","первичная профилактика стоматологических заболеваний","ситуационный анализ","профессиональная гигиена"],"a":0},{"n":275,"s":"prof","q":"Активным методом стоматологического просвещения является:","o":["издание научно-популярной литературы","проведение выставок средств гигиены рта","занятия по обучению гигиене рта в группе детского сада","телевизионная реклама","издание рекламных буклетов средств гигиены рта"],"a":2},{"n":276,"s":"prof","q":"Методы стоматологического просвещения, предполагающие заинтересованное участие населения и наличие обратной связи, являются:","o":["активными","пассивными","индивидуальными","групповыми","массовыми"],"a":0},{"n":277,"s":"prof","q":"Анкетирование дает возможность оценить:","o":["уровень знаний населения о профилактике стоматологических заболеваний","гигиеническое состояние рта пациентов","качество оказания стоматологической помощи населению","уровень стоматологического здоровья населения","качество работы фирм-производителей средств гигиены рта"],"a":0},{"n":278,"s":"prof","q":"К пассивным формам стоматологического просвещения относится:","o":["проведение «урока здоровья» в школе","беседа с пациентом на стоматологическом приеме","занятия по обучению гигиене рта в группе детского сада","лекции по профилактике стоматологических заболеваний с последующей дискуссией","телевизионная реклама"],"a":4},{"n":279,"s":"prof","q":"Объективную оценку эффективности стоматологического просвещения проводят по:","o":["определению гигиенического состояния рта пациентов","результатам анкетирования населения","количеству стоматологических организаций","количеству поставленных пломб","количеству и качеству рекламы средств гигиены рта в СМИ"],"a":0},{"n":280,"s":"prof","q":"Субъективную оценку эффективности стоматологического просвещения проводят по:","o":["определению гигиенического состояния рта пациентов","результатам анкетирования населения","количеству стоматологических организаций","количеству поставленных пломб","количеству и качеству рекламы средств гигиены рта в СМИ"],"a":1},{"n":281,"s":"prof","q":"Форма проведения стоматологического просвещения зависит от:","o":["возраста","гигиенического состояния рта пациента","стоматологического статуса пациента","стоматологической заболеваемости населения региона","уровня стоматологической помощи населению"],"a":0},{"n":282,"s":"prof","q":"Для эффективной профилактики стоматологических заболеваний у детей необходимо проводить первый профилактический осмотр в возрасте:","o":["2 месяцев","6 месяцев","1 года","3 лет","5 лет"],"a":1},{"n":283,"s":"prof","q":"На профилактический осмотр дети и взрослые должны приходить не реже:","o":["1 раза в месяц","2 раз в год","1 раза в год","1 раза в 2 года","только при наличии стоматологических заболеваний"],"a":1},{"n":284,"s":"prof","q":"Гигиеническое воспитание детей дошкольного возраста должно проводиться в форме:","o":["игры","урока","беседы","лекции","рекламы"],"a":0},{"n":285,"s":"prof","q":"Проведение беседы с пациентом по вопросам гигиены рта на стоматологическом приеме-это форма проведения стоматологического просвещения:","o":["индивидуальная","групповая","массовая","популяционная","комплексная"],"a":0},{"n":286,"s":"prof","q":"«Урок здоровья» в организованном детском коллективе-это форма проведения стоматологического просвещения:","o":["индивидуальная","групповая","массовая","популяционная","комплексная"],"a":1},{"n":287,"s":"prof","q":"Телевизионная реклама средств гигиены рта-это форма проведения стоматологического просвещения:","o":["индивидуальная","групповая","массовая","региональная","комплексная"],"a":2},{"n":288,"s":"prof","q":"Целью стоматологического просвещения является:","o":["изучение стоматологической заболеваемости населения","выявление факторов риска возникновения стоматологических заболеваний","выявление среди населения групп риска возникновения стоматологических заболеваний","определение уровня гигиены рта среди различных контингентов населения","мотивация населения к поддержанию стоматологического здоровья"],"a":4},{"n":289,"s":"prof","q":"Практическим этапом стоматологического просвещения является:","o":["знание","понимание","убеждение","навык","все перечисленное"],"a":3},{"n":290,"s":"prof","q":"Для получения информации об уровне знаний населения по вопросам возникновения и предупреждения стоматологических заболеваний проводится:","o":["осмотр рта","обучение правилам гигиены рта","анкетирование","рекламные акции средств гигиены","лекции по вопросам профилактики стоматологических заболеваний"],"a":2},{"n":291,"s":"prof","q":"Визуально-ориентированным детям для наиболее эффективного обучения правилам гигиены рта необходимо:","o":["наличие красочно оформленных наглядных пособий у","подробное объяснение материала","тщательная отработка навыков на моделях и во рту","составление ребусов и логических задач","присутствие родителей"],"a":0},{"n":292,"s":"prof","q":"Аудиально-ориентированным детям для наиболее эффективного обучения правилам гигиены рта необходимо:","o":["наличие красочно оформленных наглядных пособий","подробное объяснение материала","тщательная отработка навыков на моделях и во рту","составление ребусов и логических задач","присутствие родителей"],"a":1},{"n":293,"s":"prof","q":"Кинестетически-ориентированным детям для наиболее эффективного обучения правилам гигиены рта необходимо:","o":["наличие красочно оформленных наглядных пособий","подробное объяснение материала","тщательная отработка навыков на моделях и во рту","составление ребусов и логических задач","присутствие родителей"],"a":2},{"n":294,"s":"proped","q":"Обследование пациента начинают с применения методов:","o":["рентгенологических","лабораторных","термометрических","основных","цитологических"],"a":3},{"n":295,"s":"proped","q":"Опрос пациента начинается с выяснения:","o":["истории жизни","анамнеза заболевания","перенесенных заболеваний","жалоб","аллергоанамнеза"],"a":3},{"n":296,"s":"proped","q":"Слизистая оболочка рта состоит из:","o":["5 слоев","4 слоев","3 слоев","2 слоев","1 слоя"],"a":2},{"n":297,"s":"proped","q":"Многослойный плоский эпителий слизистой оболочки рта в норме ороговевает на:","o":["мягком небе","дне рта","щеках","губах","твердом небе"],"a":4},{"n":298,"s":"proped","q":"Основной метод обследования стоматологического больного:","o":["рентгенологический","цитологический","гистологический","сбор анамнеза","аллергологический"],"a":3},{"n":299,"s":"proped","q":"Патологический процесс твердых тканей зубов, развивающийся после их прорезывания, при котором происходят демеиерализация и протеолиз с последующим образованием дефекта под воздействием внешних и внутренних факторов:","o":["гипоплазия","эрозия","истирание","кариес","флюороз"],"a":3},{"n":300,"s":"proped","q":"Иммунные зоны зуба:","o":["фиссуры и углубления на зубах","пришеечная треть видимой коронки зуба","жевательные поверхности зубов","бугры, экватор и вестибулярные поверхности зубов","небные и язычные поверхности зубов"],"a":3},{"n":301,"s":"proped","q":"Изменение химического состава эмали при кариесе в стадии пятна сопровождается:","o":["снижением микротвердости наружного слоя эмали больше, чем подповерхностного","снижением микротвердости наружного слоя эмали меньше, чем подповерхностного","одинаковым снижением микротвердости наружного и подповерхностного слоев","повышением микротвердости наружного слоя больше, чем подповерхностного","одинаковым повышением микротвердости наружного и подповерхностного слоев"],"a":1},{"n":302,"s":"proped","q":"Соотношение Са/Р в дентине:","o":["1,55","1,60","1,67","1,75","2,0"],"a":2},{"n":303,"s":"proped","q":"Слизистая оболочка рта состоит из:","o":["5 слоев","4 слоев","3 слоев","2 слоев","1 слоя"],"a":2},{"n":304,"s":"proped","q":"Сбор анамнеза у стоматологического пациента начинают с:","o":["анамнеза жизни","анамнеза болезни","выяснения жалоб","осмотра рта","пальпации лимфатических узлов"],"a":2},{"n":305,"s":"proped","q":"Основной метод обследования стоматологического больного:","o":["рентгенологический","цитологический","гистологический","сбор анамнеза","аллергологический"],"a":3},{"n":306,"s":"proped","q":"Сосочки языка:","o":["нитевидные и листовидные","нитевидные и грибовидные","нитевидные, грибовидные, листовидные","нитевидные, грибовидные, листовидные, желобоватые","нитевидные, грибовидные, листовидные, желобоватые, грушевидные"],"a":3},{"n":307,"s":"proped","q":"В норме ороговевают сосочки языка:","o":["нитевидные","грибовидные","листовидные","желобоватые","грушевидные"],"a":0},{"n":308,"s":"proped","q":"Синонимы названия десквамативного глоссита:","o":["ромбовидный глоссит","«географический язык»","ворсинчатый язык","Гюнтеровский глоссит","макроглоссит"],"a":1},{"n":309,"s":"proped","q":"Линия Клейна разделяет:","o":["красную кайму и периоральную кожу","красную кайму и слизистую оболочку","периоральную кожу и слизистую оболочку","слизистую оболочку и прикрепленную десну","красную кайму и прикрепленную десну"],"a":1},{"n":310,"s":"proped","q":"Анатомически в губе выделяют:","o":["кожу и комиссуру","красную кайму и линию Клейна","слизистую оболочку и линию Клейна","слизистую оболочку и комиссуру","красную кайму, линию Клейна, слизистую оболочку и комиссуру"],"a":4},{"n":311,"s":"proped","q":"В норме слизистая оболочка губы содержит:","o":["мелкие сальные железы","мелкие слюнные железы","мелкие потовые железы","мелкие слизистые железы •","верно 1) и 4)"],"a":1},{"n":312,"s":"proped","q":"Заращение первичной ротовой щели в эмбриональном периоде происходит на:","o":["I—II месяце","II-III месяце","III—IV месяце","IV-V месяце","верно 1), 3) и 4)"],"a":1},{"n":313,"s":"proped","q":"Чувствительная иннервация губ и периоральной области:","o":["выражена слабо","обычная","представлена мощной рефлексогенной зоной","отсутствует","верно 1) и 2)"],"a":2},{"n":314,"s":"proped","q":"Возникновению трещин губ способствуют:","o":["вирусы","вредные привычки","сухость губ","врожденные особенности архитектоники губ","верно 2), 3) и 4)"],"a":4},{"n":315,"s":"ortho","q":"Что изучается в разделе «челюстно-лицевая ортопедия»:","o":["диагностика, профилактика, клиника, вопросы протезирования, исправления деформаций челюстей и лица, возникших в результате травм, заболеваний и различных операций","диагностика, клиника, профилактика и исправление дефектов зубов и зубных рядов, возникших в результате какой-либо патологии","предупреждение и лечение стойких аномалий зубов, зубных рядов и других органов челюстно-лицевого скелета","правильных ответов нет"],"a":0},{"n":316,"s":"ortho","q":"Дайте определение предмета: «ортопедическая стоматология»:","o":["ортопедической стоматологией называется раздел стоматологии, занимающийся восстановлением анатомической целости зубов, зубных рядов и челюстей","ортопедической стоматологией называется раздел стоматологии, который занимается изучением, предупреждением и лечением врожденных дефектов и деформаций органов зубочелюстной системы","ортопедической стоматологией называется раздел стоматологии, который занимается изучением, профилактикой и лечением заболеваний зубочелюстной системы при помощи функциональных аппаратурно-хирургических и протетических методов","ортопедической стоматологией называется раздел стоматологии, который занимается изучением, предупреждением и лечением функциональных и морфологических нарушений опорно-двигательного аппарата зубочелюстной системы, возникших в результате стоматологических заболеваний и их последствий"],"a":2},{"n":317,"s":"ortho","q":"Что обозначает слово «proto themi»:","o":["возмещать, восстанавливать","воспитывать","тренировать","преобразовывать"],"a":0},{"n":318,"s":"ortho","q":"Какие задачи решаются при протезировании зубов:","o":["восстановление утраченной функции жевания, нормализация деятельности жевательных мышц и височно-челюстных суставов","сокращение оставшегося зубного ряда и устранения угрозы дальнейшего его разрушения","улучшение внешнего вида больного, нормализация деятельности желудочно-кишечного тракта","сумма ответов 1, 2, 3 даёт полное представление на поставленный вопрос"],"a":3},{"n":319,"s":"ortho","q":"Анамнез в переводе с греческого означает:","o":["история","потеря памяти","воспоминание","запоминание","амнезия"],"a":2},{"n":320,"s":"ortho","q":"Сведения о проводимых ранее пациенту переливаниях крови это:","o":["анамнез заболевания","анамнез жизни","инфекционный анамнез","гемотрансфузионный анамнез","бытовой анамнез"],"a":3},{"n":321,"s":"ortho","q":"Что относится к субъективному методу обследования:","o":["осмотр полости рта","внешний осмотр","получение информации от родственников пациента","использование медицинской карты в качестве источника информации","выявление жалоб пациента"],"a":4},{"n":322,"s":"ortho","q":"Что не относится к методам объективного обследования пациента:","o":["внешний осмотр;","использование медицинской карты в качестве источника информации;","сбор жалоб пациента","Внешний осмотр","получение информации от родственников пациента"],"a":2},{"n":323,"s":"ortho","q":"Заболевания, патогенетически не связанные с основным заболеванием и не оказывающие влияние на его течение, называются:","o":["дополнительными","текущими","сопутствующими","рецессивными","основными"],"a":2},{"n":324,"s":"ortho","q":"Anamnesis morbi ЭТО:","o":["анамнез жизни","бытовой анамнез","анамнез заболевания","акушерско-гинекологический анамнез","гемотрансфузионный анамнез"],"a":2},{"n":325,"s":"ortho","q":"Сбор жалоб и данных анамнеза относятся к:","o":["объективным методам обследования","инструментальным методам обследования;","анамнестическим методам обследования","субъективным методам обследования","нет верного ответа"],"a":3},{"n":326,"s":"ortho","q":"Опрос пациента начинается с выяснения:","o":["истории жизни","анамнеза заболевания","перенесенных заболеваний","жалоб","аллергоанамнеза"],"a":3},{"n":327,"s":"ortho","q":"Выпуклый профиль соответствует следующему виду соотношения челюстей:","o":["ортогнатическому","прогнатическому","прогеническому","бипрогнатическому","нет верного ответа"],"a":1},{"n":328,"s":"ortho","q":"Вогнутый профиль соответствует следующему виду соотношения челюстей:","o":["ортогнатическому","прогнатическому","прогеническому","бипрогнатическому","нет верного ответа"],"a":2},{"n":329,"s":"ortho","q":"Высота физиологического покоя нижней трети лица:","o":["меньше окклюзионной высоты на 2-4 мм","больше окклюзионной высоты на 5-6 мм","меньше окклюзионной высоты на5-6мм","больше окклюзионной высоты на 2-4 мм","это тождественные понятия"],"a":3},{"n":330,"s":"ortho","q":"К основным методам обследования относятся:","o":["опрос, рентгенография","опрос, осмотр","осмотр, ЭОД","ЭОД, рентгенография","перкуссия, ЭОД"],"a":1},{"n":331,"s":"ortho","q":"Методы определения степени атрофии костной ткани альвеолы зуба:","o":["рентгенологический.","клинический (зондирование).","пальпаторный.","с помощью электроодонтодиагностики.","рентгенологический, клинический (зондирование)."],"a":4},{"n":332,"s":"ortho","q":"На сколько частей принято делить лицо?","o":["две","пять","три","четыре","шесть"],"a":2},{"n":333,"s":"ortho","q":"Осмотр полости рта начинают с:","o":["зубных рядов","определения прикуса","осмотра преддверия полости рта","верно 1, 2","нет верного ответа"],"a":2},{"n":334,"s":"ortho","q":"Осмотр пациента начинают с:","o":["заполнения зубной формулы","определения прикуса","внешнего осмотра","осмотра зубных рядов","перкуссии зубов"],"a":2},{"n":335,"s":"ortho","q":"Обследование пациента начинают с применения методов:","o":["рентгенологических","лабораторных","термометрических","основных","цитологических"],"a":3},{"n":336,"s":"ortho","q":"«Птичье» лицо характерно для:","o":["мезиального прикуса","глубокого прикуса","прямого прикуса","перекрестного прикуса","дистального"],"a":4},{"n":337,"s":"ortho","q":"При внешнем осмотре проводят пальпацию следующихлимфатических узлов, кроме:","o":["поднижнечелюстные","подбородочные","околоушные","подмышечные","затылочные"],"a":3},{"n":338,"s":"ortho","q":"При внешнем осмотре больных с декомпенсированной формой повышенной стертости зубов выявляется:","o":["углубление носогубных складок, старческое выражение лица","асимметрия лица","«птичье» лицо","гиперемия кожных покровов","верно 2) и 4)"],"a":0},{"n":339,"s":"ortho","q":"При осмотре преддверия полости рта оценивают:","o":["высоту прикрепления уздечек верхней и нижней губ","выраженность щечно-альвеолярных тяжей","проток околоушной слюнной железы","глубину преддверия","верно все перечисленное"],"a":4},{"n":340,"s":"ortho","q":"При обследовании лимфатических узлов применяют метод:","o":["перкуссии","зондирования","пальпации","рентгенографии","аускультации"],"a":2},{"n":341,"s":"ortho","q":"При пальпации поднижнечелюстных лимфатических узлов голова паци ента должна быть:","o":["отклонена назад","отклонена влево","отклонена вправо","наклонена вперед","отклонена назад и влево"],"a":3},{"n":342,"s":"ortho","q":"«Старческая прогения» формируется в результате:","o":["дистального смещения нижней челюсти","значительной атрофии альвеолярной части нижней челюсти с вестибулярной стороны","резкой атрофии альвеолярного отростка верхней челюсти с небной стороны","вследствие разницы величин альвеолярного и апикального базисов на верхней и нижней челюстей, а также более выраженной атрофии на нижней челюсти со стороны языка, а на верхней челюсти со щечной и губной стороны","нет верного ответа"],"a":3},{"n":343,"s":"ortho","q":"Углубление носогубной и подбородочной складок свидетельствует о:","o":["возрастных изменениях","фиксированной окклюзионной высоте","потере фиксированной окклюзионной высоты","верно 1, 3","нет верного ответа"],"a":2},{"n":344,"s":"ortho","q":"Опрос пациента начинается с выяснения:","o":["истории жизни","анамнеза заболевания","перенесенных заболеваний","жалоб","аллергоанамнеза"],"a":3},{"n":345,"s":"ortho","q":"Слизистая оболочка рта в норме:","o":["бледного цвета, сухая","бледно-розового цвета, сухая","бледно-розового цвета, равномерно увлажнена","ярко-красного цвета, обильно увлажнена","гиперемирована, отечна"],"a":2},{"n":346,"s":"ortho","q":"Подвижность зубов определяют с помощью инструмента:","o":["зеркала","углового зонда","пинцета","экскаватора","шпателя"],"a":2},{"n":347,"s":"ortho","q":"Глубина десневого желобка равна (мм):","o":["0,1-0,2","0,5-1","2-3","3-4","4-5"],"a":0},{"n":348,"s":"ortho","q":"При внешнем осмотре лица пациента врач отмечает:","o":["тургор кожи, цвет глаз","симметрию лица, носогубные складки, цвет кожи","форму носа, цвет глаз","пигментные пятна, цвет волос","целостность зубного ряда"],"a":1},{"n":349,"s":"ortho","q":"При осмотре полости рта зондирование зубов проводят:","o":["по всем поверхностям","в пришеечной области","в области контактных поверхностей","в фиссурах","в области бугров"],"a":0},{"n":350,"s":"ortho","q":"При внеротовом обследовании для оценки состояния лимфатических узлов исследуются признаки:","o":["контур, подвижность, степень воспаления","размер, форма, подвижность, консистенция, болезненность при пальпации","степень воспаления, контур, ограничение открывания рта","болезненность при пальпации, ограничение открывания рта"],"a":1},{"n":351,"s":"ortho","q":"Микромоторные наконечники в отличие от турбинных позволяют:","o":["преобразовывать вид движения режущего инструмента","регулировать скорость вращения бора без снижения мощности","осуществлять бесконтактное одонтопрепарирование","1+2","1+3"],"a":3},{"n":352,"s":"ortho","q":"С помощью микромоторного наконечника достижение скорости вращения бора до 200000 об/мин:","o":["Невозможно","Возможно","Возможно только с помощью турбинного наконечника","Возможно только до 150 тыс об/мин","Возможно только до 40000 об/мин"],"a":1},{"n":353,"s":"ortho","q":"Окклюдатор-аппарат, воспроизводящий:","o":["все движения нижней челюсти","смыкание и размыкание челюстей","движения нижней челюсти влево","движения нижней челюсти вправо","движения нижней челюсти вперед"],"a":1},{"n":354,"s":"ortho","q":"Артикуляторы-это приборы, воспроизводящие:","o":["центральную окклюзию","боковую окклюзию","переднюю окклюзию","все положения и перемещения нижней челюсти","состояние физиологического покоя"],"a":3},{"n":355,"s":"ortho","q":"К аппаратам, воспроизводящим движения нижней челюсти относятся:","o":["артикулятор","функциограф","гнатодинамометр","параллелометр","эстезиометр"],"a":0},{"n":356,"s":"ortho","q":"Набор инструментов для первичного осмотра пациента в клинике ортопедической стоматологии включает:","o":["зонд, зеркало","зонд, зеркало, пинцет","зонд, зеркало, пинцет, экскаватор","зонд, зеркало, пинцет, экскаватор, гладилку","зонд, зеркало, пинцет, экскаватор, гладилку, шпатель"],"a":1},{"n":357,"s":"ortho","q":"Существуют следующие виды артикуляторов:","o":["среднеанатомические","полностью или частично регулируемые","скользящие","суставные","все вышеперечисленное виды"],"a":4},{"n":358,"s":"ortho","q":"Лицевая дуга предназначена для:","o":["установки моделей в артикулятор","записи суставных углов","все вышеперечисленное правильно","правильных ответов нет"],"a":0},{"n":359,"s":"ortho","q":"Боры для углового наконечника бывают длиной (см):","o":["3,0","2,7","2,5","2,2","1,0"],"a":3},{"n":360,"s":"ortho","q":"Работать на стоматологической установке запрещается при:","o":["больших оборотах наконечника","выключенном светильнике","отсутствии заземления","включенном компрессоре"],"a":2},{"n":361,"s":"ortho","q":"Инструменты в одноразовой индивидуальной упаковке должны вскрываться:","o":["до начала приема, в стерилизационной","до начала приема, перед приглашением пациента","во время приема, чтобы пациент видел факт вскрытия стерильной упаковки","в начале рабочей смены"],"a":2},{"n":362,"s":"ortho","q":"В стоматологической практике для первичного осмотра используются инструменты:","o":["зеркало, гладилка","зеркало, зонд","зеркало, пинцет","пинцет, зонд","зонд, штопфер"],"a":1},{"n":363,"s":"ortho","q":"Окклюзиограмма применяется для определения:","o":["окклюзионной высоты","окклюзионных контактов","выносливости тканей пародонта","степени подвижности зубов","верно 3) и 4)"],"a":1},{"n":364,"s":"ortho","q":"Какой зуб принят за единицу функциональной ценности в таблице Н.И.Агапова:","o":["боковой резец","центральный резец второй премоляр","зуб мудрости","клык"],"a":0},{"n":365,"s":"ortho","q":"Функциональная ценность зубных рядов в сумме составляет:","o":["50 баллов","100 баллов","200 баллов","10 баллов","80 баллов."],"a":1},{"n":366,"s":"ortho","q":"При подсчете функциональной ценности зубных рядов по методу Н.И. Агапова не учитываются:","o":["отсутствующие зубы","зубы, не имеющие антагонистов","зубы мудрости","боковой резец","клык"],"a":2},{"n":367,"s":"ortho","q":"Сколько единиц составляет функциональная ценность центрального резца в таблице Н.И. Агапова:","o":["4","3","2","1","5"],"a":2},{"n":368,"s":"ortho","q":"Что учитывал И.М. Оксман при составлении таблицы функциональной ценности зубов:","o":["площадь окклюзионной поверхности зуба","количество бугров","число корней и размер корней","степень атрофии альвеолы","верно все перечисленное"],"a":4},{"n":369,"s":"ortho","q":"Какой зуб принят за единицу функциональной ценности в таблице И.М. Оксмана:","o":["боковой резец","центральный резец","второй премоляр","зуб мудрости","клык"],"a":0},{"n":370,"s":"ortho","q":"При патологической подвижности 3 степени функциональная ценность зуба оценивается в:","o":["3 единицы","5 единиц","0 единиц","1 единицы","4 единицы."],"a":2},{"n":371,"s":"ortho","q":"И.М. Оксман предложил в дополнение к методу определения жевательной эффективности по Н.И. Агапову анализировать:","o":["подвижность зуба","изменение цвета зуба","состояние коронки зуба","атрофию костной ткани челюсти","местоположение зуба в зубном ряду"],"a":0},{"n":372,"s":"ortho","q":"Жевательная проба И.С. Рубинова показывает:","o":["степень измельчения 5 г ореха после 50 жевательных движений","время, необходимое для совершения 50 жевательных движений","степень измельчения 5 г миндаля после жевания в течение 50 сек","степень измельчения 0,8 г ореха после пережевывания до появления глотательного рефлекса","наличие или отсутствие глотательного рефлекса после 50 жевательных дви_жений"],"a":3},{"n":373,"s":"ortho","q":"Коэффициенты выносливости пародонта зубов, предложенные В.Ю. Курляндским, получены на основании данных исследований:","o":["гнатодинамометрии","анатомических особенностей строения зубов","подвижности зубов","жевательных проб","абсолютной силы жевательных мышц"],"a":0},{"n":374,"s":"ortho","q":"Функциональные жевательные пробы предложены:","o":["И.М. Оксманом, Н.И. Агаповым","Н.И. Агаповым, В.Ю. Курляндским","В.Ю. Курляндским, С.И. Рубиновым","С.И. Рубиновым, С.Е. Гельманом","С.Е. Гельманом, И.М. Оксманом"],"a":3},{"n":375,"s":"ortho","q":"Продолжительность одного жевательного периода до глотания составляет:","o":["1,5 минуты.","30 секунд.","12 секунд.","14 секунд.","51 секунд."],"a":3},{"n":376,"s":"ortho","q":"Жевательные коэффициенты, предложенные Н.И. Агаповым, получены на основании анализа:","o":["атрофии костной ткани и подвижности зуба","подвижности зуба и его местоположения","местоположения зуба и его строения","строения зуба и его антагонистов","строения зубов-антагонистов и атрофии костной ткани"],"a":2},{"n":377,"s":"ortho","q":"Жевательная проба С. Е. Гельмана показывает:","o":["степень измельчения 5 г ореха после 50 жевательных движений","время, необходимое для совершения 50 жевательных движений","степень измельчения 5 г миндаля после жевания в течение 50 сек","степень измельчения 0,8 г ореха после пережевывания до появления глотательного рефлекса","время разжевывания пищи"],"a":2},{"n":378,"s":"ortho","q":"Абсолютная сила жевательных мышц по веберу при их двухстороннем сокращении равняется (в кг):","o":["100","195","300","390","780"],"a":3},{"n":379,"s":"ortho","q":"Как называется метод графической регистрации биоэлектрических потенциалов жевательных мышц:","o":["миотонометрия","мастикациография","электромиография","реография","периотестометрия"],"a":2},{"n":380,"s":"ortho","q":"Как называется метод графической регистрации жевательных движений нижней челюсти:","o":["миотонометрия","мастикациография","электромиография","реография","периотестометрия"],"a":1},{"n":381,"s":"ortho","q":"Как называется метод изучения кровенаполнения сосудов:","o":["миотонометрия","мастикациография","электромиография","реография","периотестометрия"],"a":3},{"n":382,"s":"ortho","q":"Как называется метод исследования тонуса жевательных мышц:","o":["миотонометрия","мастикациография","электромиография","реография","периотестометрия"],"a":0},{"n":383,"s":"ortho","q":"Метод исследования кровотока путем регистрации колебаний ультразвука при пропускании его как через ткани пародонта, так и через твердые ткани зуба носит название:","o":["реография","реопародонтография","фотоплетизмография","ультразвуковая допплерография","нет верного ответа"],"a":3},{"n":384,"s":"ortho","q":"Запись траектории перемещения трансверсальной шарнирной оси ВНЧС при движениях нижней челюсти:","o":["миотонометрия","мастикациография","электромиография","аксиография","периотестометрия"],"a":3},{"n":385,"s":"ortho","q":"Метод аускультации височно-нижнечелюстных суставов для выявления в них шума, хруста и щелчка, а также для функциональной диагностики функциональных и морфологических нарушений:","o":["миотонометрия","мастикациография","артрофонография","аксиография","периотестометрия"],"a":2},{"n":386,"s":"ortho","q":"Метод исследования плотности костной ткани. метод основан на измерении изменения скорости распространения звуковой волны в костной ткани, зависящей от ее плотности.","o":["миотонометрия","эхостереометрия","артрофонография","аксиография","периотестометрия"],"a":1},{"n":387,"s":"ortho","q":"Метод исследования для определения состояния окислительно-восстановительных процессов и выраженности гипоксии в пародонте","o":["миотонометрия","эхостереометрия","полярография","аксиография","периотестометрия"],"a":2},{"n":388,"s":"ortho","q":"Метод определения степени подвижности зуба или имплантата, позволяющий получить более объективную и точную информацию о состоянии пародонта и остеоинтеграции имплантата:","o":["миотонометрия","эхостереометрия","полярография","аксиография","периотестометрия"],"a":4},{"n":389,"s":"ortho","q":"Графический метод регистрации жевательных движений нижней челюсти:","o":["миотонометрия","мастикациография","одонтопародонтограмма","реопародонтография","электромиография"],"a":1},{"n":390,"s":"ortho","q":"Рентгенологическое исследование необходимо для:","o":["для лечения и наблюдения за его результатами","для профилактики","для фторирования","верно 1 и 2","верно 1 и 3"],"a":0},{"n":391,"s":"ortho","q":"Рентгенограмма представляет собой:","o":["двухмерное изображение трёхмерного объекта","трёхмерное изображения","верно 1 и 2","верно все","нет верного ответа"],"a":0},{"n":392,"s":"ortho","q":"По рентгенограмме также можно:","o":["определить размер полости зуба, искривления корней и каналов","цвет зуба","только каналы","верно 1 и 2","нет верного ответа"],"a":0},{"n":393,"s":"ortho","q":"В зависимости от расположения рентгеновской пленки по отношению к зубам различают:","o":["внутри-и внеротовые методы рентгенографии","только внутри ротовой метод ренгенографии","только внеротовой метод ренгенографии","верно 2 и 3","нет верного ответа"],"a":0},{"n":394,"s":"ortho","q":"По прицельной дентальной рентгенограмме можно проанализировать состояние:","o":["язычных (небных) стенок, межзубных перегородок","щечных (губных) стенок, межзубных перегородок","апроксимальных стенок, межзубных перегородок","1+2"],"a":2},{"n":395,"s":"ortho","q":"Что относится к лабораторным методам исследования:","o":["микробиологические,","цитологические,","иммунологические,","гистологические,","все выше перечисленные"],"a":4},{"n":396,"s":"ortho","q":"Определение количества лейкоцитов после двухчасового пользования протезами это:","o":["экспозиционно-провокационная проба","лейкопеническая проба","является дифференциальным тестом для аллергического стоматита","верно 2, 3","нет верного ответа"],"a":1},{"n":397,"s":"ortho","q":"Проба, заключающаяся в выведении съемного протеза из полости рта и введение его туда же через некоторое время, называется:","o":["лейкопеническая","экспозиционно-провокационная","скарификационная","аппликационная","нет верного ответа"],"a":1},{"n":398,"s":"ortho","q":"Для диагностики стоматитов, развившихся при пользовании протезами из сплавов металлов, проводят:","o":["спектральный анализ слюны","клинический анализ крови","определение ферментативной активности","нет верного ответа","верно все выше перечисленное"],"a":4},{"n":399,"s":"ortho","q":"При протезном стоматите гиперемия слизистой оболочки:","o":["распространенная","локализованная","точно соответствует границам протеза","все варианты верны","нет верного ответа"],"a":2},{"n":400,"s":"ortho","q":"Клинический анализ крови проводят с целью определения:","o":["количества красных кровяных телец","количества белых кровяных телец","количества тромбоцитов","лейкограммы","всего перечисленного"],"a":4},{"n":401,"s":"ortho","q":"Что характерно для гальванизма?","o":["наличие микротоков в полости рта свыше физиологической нормы","возникает при наличии разнородных металлов во рту","проявляется чувством жжения, металлическим привкусом во рту","верного ответа нет","верно все ответы"],"a":0},{"n":402,"s":"ortho","q":"Проток околоушной слюнной железы открывается на уровне:","o":["коронки второго премоляра","коронки первого моляра","коронки второго моляра","коронки третьего моляра","нет верного ответа"],"a":2},{"n":403,"s":"ortho","q":"Переходная складка это:","o":["место перехода маргинальной десны в альвеолярную","место переход неподвижной слизистой оболочки в пассивно-подвижную","место перехода неподвижной слизистой оболочки в активно-подвижную","область соединительного эпителия","нет верного ответа"],"a":2},{"n":404,"s":"ortho","q":"Анатомическая шейка зуба соответствует:","o":["переходу эмали в цемент корня","границе над- и поддесневой частей зуба","экватору зуба","дну зубодесневого желобка","дну патологического зубодесневого кармана"],"a":0},{"n":405,"s":"ortho","q":"Что принято понимать под клинической коронкой зуба:","o":["часть зуба, покрытую эмалью","видимую часть зуба, выступающую над десной","часть зуба, выступающую над альвеолярным отростком","правильных ответов нет"],"a":1},{"n":406,"s":"ortho","q":"Сколько моляров у человека в постоянном прикусе:","o":["8","12","16","правильных ответов нет"],"a":1},{"n":407,"s":"ortho","q":"Сколько зубов при молочном прикусе у человека:","o":["32","24","28","20"],"a":3},{"n":408,"s":"ortho","q":"Какие зубы при сформированном постоянном прикусе в центральной окклюзии имеют по одному антагонист:","o":["11, 21 и 31, 41 зубы","11, 21 и 38, 48 зубы","18, 28 и 31, 41 зубы","все равны между собой"],"a":2},{"n":409,"s":"ortho","q":"Какая из дуг на нижней челюсти меньше в ортогнатическом прикусе:","o":["зубная","апикальная","альвеолярная","правильных ответов нет"],"a":0},{"n":410,"s":"ortho","q":"Укажите правильный вариант описания топографии линии «А»:","o":["пограничный участок между подвижной и неподвижной слизистой оболочкой рта","пограничный участок между твердым и мягким небом обнаруживают при вибрации мягкого неба во время произношения звука","находится между переходной складкой и слизистой, покрывающей альвеолярный отросток","правильных ответов нет"],"a":1},{"n":411,"s":"ortho","q":"Собственно жевательная мышца по функции относится к группе мышц:","o":["опускающих нижнюю челюсть","поднимающих нижнюю челюсть","смещающих нижнюю челюсть вперед","смещающих нижнюю челюсть вправо","смещающих нижнюю челюсть влево"],"a":1},{"n":412,"s":"ortho","q":"Носогубные складки у больных при полной утрате зубов:","o":["резко выражены","сглажены","асимметричны","не изменены","отсутствуют"],"a":0},{"n":413,"s":"ortho","q":"Жевательная нагрузка концентрируется в области:","o":["моляров","резцов и клыков","премоляров","моляров и премоляров"],"a":3},{"n":414,"s":"ortho","q":"Клапанная зона–понятие:","o":["анатомическое","физиологическое","функциональное","множественным кариесом"],"a":2},{"n":415,"s":"ortho","q":"Какие мышцы выдвигают нижнюю челюсть:","o":["латерально-крыловидная мышца","челюстно-подъязычная мышца, подбородочно-подъязычная мышца, двубрюшая мышц","собственно-жевательная мышца, височная мышца, медиальная крыловидная мышца","правильный ответов нет"],"a":0},{"n":416,"s":"ortho","q":"Какова функция латерально-крыловидной мышцы при двустороннем сокращении:","o":["поднимает нижнюю челюсть","поднимает нижнюю челюсть, отводит её кзади","выдвигает нижнюю челюсть вперед","правильных ответов нет"],"a":2},{"n":417,"s":"ortho","q":"Какую функцию выполняет подбородочно-подъязычная мышца:","o":["опускает нижнюю челюсть, отводит ее кзади и в противоположную сторону","продвигает нижнюю челюсть вперед, отводит вниз в противоположную сторону","поднимает нижнюю челюсть и отводит ее кзади","сближает подъязычную кость с нижней челюстью; опускает и двигает нижнюю челюсть при фиксированной подъязычной кости или при фиксированной нижней челюсти перемещает подъязычную кость кверху"],"a":3},{"n":418,"s":"ortho","q":"Какова основная функция медиальной крыловидной мышцы при двустороннем сокращении:","o":["поднимает нижнюю челюсть","выдвигает нижнюю челюсть вперед","поднимает нижнюю челюсть, отводит ее кзади","правильных ответов нет"],"a":0},{"n":419,"s":"ortho","q":"Какие мышцы относятся к мимической мускулатуре:","o":["поверхностная мышца шеи, мышцы лица и головы, двубрюшная мышца","круговая мышца глаза, круговая мышца рта, щечная мышца, поднимающие угол рта, мышцы, опускающие угол рта, подбородочная мышца, большая скуловидная мышца","подбородочно-подъязычная мышца, мышцы лица и головы, круговая мышца рта","круговая мышца рта, круговая мышца глаза, мышца смеха, челюстно-подъязычная мышца"],"a":1},{"n":420,"s":"ortho","q":"Какова основная функция собственно-жевательной мышцы при двустороннем сокращении:","o":["поднимает нижнюю челюсть","выдвигает нижнюю челюсть, отводит ее кзади","поднимает нижнюю челюсть, отводит ее кзади","правильных ответов нет"],"a":0},{"n":421,"s":"ortho","q":"Пародонтом называют комплекс тканей, состоящий из:","o":["десны, альвеолярного гребня, периодонта и цемента корня зуба","десны, костной ткани альвеолы, периодонта и цемента корня зуба","десны, костной ткани альвеолы, шарпеевских волокон и цемента корня зуба","десны, круговой связки зуба, альвеолярного гребня, периодонта и цемента корня зуба","десны, круговой связки зуба, альвеолярного гребня, периодонта и клеточного цемента корня зуба"],"a":1},{"n":422,"s":"ortho","q":"Наиболее достоверным методом определения высоты нижнего отдела лица является:","o":["анатомический","анатомо-физиологический","антропометрический","физиологический","фотографический"],"a":1},{"n":423,"s":"ortho","q":"Что такое контрфорсы:","o":["это устои компактного вещества кости, трансформирующие напряжения, возникающие в зубных рядах, на челюсти и кости черепа","это складки компактного вещества на нижней челюсти, повышающие её прочность","это перекладины губчатого вещества кости, расположенные в определенном порядке, зависящем от функциональной нагрузки","правильных ответов нет"],"a":0},{"n":424,"s":"ortho","q":"Окклюзионная кривая-это линия, проведенная:","o":["по контактным поверхностям зубов","по режущим краям фронтальных зубов и щечным буграм премоляров и моляров","по проекции верхушек корней зубов","от козелка уха до угла крыла носа","по режущим краям фронтальных зубов и небным буграм премоляров"],"a":1},{"n":425,"s":"ortho","q":"Центральная окклюзия характеризуется положением суставной головки:","o":["у основания ската суставного бугорка","в суставной ямке центрально","у вершины суставного бугорка","за вершиной суставного бугорка","на скате суставного бугорка"],"a":0},{"n":426,"s":"ortho","q":"В положении центральной окклюзии мышцы, поднимающие нижнюю челюсть, находятся в состоянии:","o":["равномерного напряжения","относительного физиологического покоя","полного расслабления","тонуса","неравномерного напряжения"],"a":0},{"n":427,"s":"ortho","q":"Окклюзия-это:","o":["всевозможные смыкания зубных рядов верхней и нижней челюстей","положение нижней челюсти относительно верхней в состоянии относительного физиологического покоя","всевозможные положения нижней челюсти относительно верхней","соотношение беззубых челюстей","вид прикуса"],"a":0},{"n":428,"s":"ortho","q":"Артикуляция-понятие, включающее в себя соотношение челюстей при:","o":["центральной окклюзии","боковой окклюзии","передней окклюзии","всевозможных положениях нижней челюсти","состоянии физиологического покоя"],"a":3},{"n":429,"s":"ortho","q":"В состоянии относительного физиологического покоя зубные ряды в норме:","o":["сомкнуты","разобщены на 0,5-1 мм","разобщены на 2-4 мм","разобщены на 4-5 мм","разобщены на 5-7 мм"],"a":2},{"n":430,"s":"ortho","q":"Разница высоты нижнего отдела лица в состоянии относительного физиологического покоя и при смыкании зубных рядов в положении центральной окклюзии составляет в среднем (в мм):","o":["0,5-1","2-4","5-6","7-8","9-10"],"a":1},{"n":431,"s":"ortho","q":"Центральная окклюзия характеризуется:","o":["множественным фиссурно-бугорковым контактом","смещением влево резцовой линии","контактом жевательных групп зубов справа","напряжением мышц, опускающих нижнюю челюсть'","смещением суставных головок вперед"],"a":0},{"n":432,"s":"ortho","q":"Вид соотношения зубов верхней и нижней челюстей в центральной окклюзии:","o":["артикуляция","окклюзия","прикус","межальвеолярная высота","высота нижнего отдела лица"],"a":2},{"n":433,"s":"ortho","q":"Суставной признак центральной окклюзии-суставная головка находится по отношению к суставному бугорку:","o":["на середине ската","у основания ската","на вершине","на любом участке ската","в дистальном участке суставной ямки"],"a":1},{"n":434,"s":"ortho","q":"Движение нижней челюсти вперед осуществляется сокращением мышц:","o":["латеральных крыловидных","медиальных крыловидных","передним отделом двубрюшной мышцы","челюстно-подъязычной","собственно-жевательной"],"a":0},{"n":435,"s":"ortho","q":"Всевозможные положения нижней челюсти по отношению к верхней:","o":["артикуляция","окклюзия","прикус","межальвеолярная высота","высота нижнего отдела лица"],"a":0},{"n":436,"s":"ortho","q":"При выдвижении нижней челюсти вперед её суставная головка двигается в направлении:","o":["вперед","вперед и в сторону","вниз и вперед","назад и вниз","вперед и вверх"],"a":2},{"n":437,"s":"ortho","q":"При боковом движении суставная головка нижней челюсти на стороне сдвига смещается:","o":["вперед","вперед и в сторону","вниз и вперед","назад и вниз","вокруг собственной оси"],"a":4},{"n":438,"s":"ortho","q":"Соотношение первых моляров верхней и нижней челюсти при ортогнатическом соотношении челюстей:","o":["мезиальный щечный бугорок верхнего контактирует с одноименным нижним","мезиальныый щечный бугорок верхнего расположен в межбугорковой борозде нижнего первого моляра","мезиальный щечный бугорок верхнего контактирует с дистальным щечным бугорком нижнего первого моляра","все перечисленно верно","нет правильного ответа"],"a":1},{"n":439,"s":"ortho","q":"Прикус-это вид смыкания зубных рядов в положении окклюзии:","o":["центральной","боковой левой","передней","дистальной","боковой правой"],"a":0},{"n":440,"s":"ortho","q":"К патологическим видам прикуса относятся:","o":["бипрогнатический","глубокий","ортогнатический","прямой","глубокое резцовое перекрытие"],"a":1},{"n":441,"s":"ortho","q":"К физиологическим видам прикуса относятся:","o":["бипрогнатический","глубокий","прогнатический","перекрестный","открытый"],"a":0},{"n":442,"s":"ortho","q":"К физиологическим видам прикуса относится:","o":["глубокий","открытый","прямой","прогенический","прогнатический"],"a":2},{"n":443,"s":"ortho","q":"Угол трансверзального суставного пути (угол беннета) в среднем равен (в градусах):","o":["10","17","26","33","110"],"a":1},{"n":444,"s":"ortho","q":"При максимальном открывании рта суставные головки нижней челюсти устанавливаются относительно ската суставного бугорка:","o":["у основания","в нижней трети","на середине","у вершины","в верхней трети"],"a":3},{"n":445,"s":"ortho","q":"При боковом движении суставная головка нижней челюсти на стороне сдвига совершает движение:","o":["вниз","вперед","вокруг собственной оси","вниз и вперед","вниз, вперед и вокруг собственной оси"],"a":2},{"n":446,"s":"ortho","q":"Угол трансверзального суставного пути (угол Беннета) в среднем равен (в градусах):","o":["17","26","33","60","110"],"a":0},{"n":447,"s":"ortho","q":"Угол трансверзального резцового пути (готический угол) равен (в градусах):","o":["17-33","40-60","80-90","100-110","135 и более"],"a":3},{"n":448,"s":"ortho","q":"Угол сагиттального суставного пути (по Гизи) в среднем равен (в градусах):","o":["17","33","45","55","65"],"a":1},{"n":449,"s":"ortho","q":"Форма верхнего зубного ряда в норме имеет форму:","o":["парабола","полукруг","полуэллипс","трапеция","седловидная"],"a":2},{"n":450,"s":"ortho","q":"Форма нижнего зубного ряда в норме имеет форму:","o":["парабола","полукруг","полуэллипс","трапеция","седловидная"],"a":0},{"n":451,"s":"ortho","q":"На верхней челюсти зубная дуга:","o":["больше альвеолярной","меньше альвеолярной","равна альвеолярной","нет верного ответа","вариабельно"],"a":0},{"n":452,"s":"ortho","q":"На нижней челюсти апикальная дуга:","o":["больше альвеолярной","меньше альвеолярной","равна альвеолярной","нет верного ответа.","вариабельно"],"a":0},{"n":453,"s":"ortho","q":"Виды окклюзионных кривых:","o":["сагиттальная","трансверзальная","горизонтальная","верно 1) и 2)","верно 2) и 3)"],"a":3},{"n":454,"s":"ortho","q":"Окклюзионная кривая - линия, проведенная по:","o":["режущим краям фронтальных зубов","режущим краям фронтальных зубов и щечным буграм премоляров и моляров","проекции верхушек корней зубов","жевательной поверхности премоляров и моляров","по вершинам бугров моляров"],"a":1},{"n":455,"s":"ortho","q":"Протетическая плоскость в боковых отделах параллельна линии:","o":["края верхней губы","франкфуртской","альвеолярного гребня","зрачковой","камперовской"],"a":4},{"n":456,"s":"ortho","q":"Трансверзальная кривая-это линия, проведенная по:","o":["контактным поверхностям збов","режущим краям фронтальных зубов и щечным бграм премоляров и моляров","проекции верхушек корней зубов","козелку уха до угла крыла носа","жевательным буграм правых и левых зубов"],"a":4},{"n":457,"s":"ortho","q":"Базальная дуга (апикалный базис)–кривая, проходящая по:","o":["режущему краю фронтальных зубов","экватору всех групп зубов","проекции верхушек корней зубов","жевательной поверхности зубов","по гребню альвеолярных отростков"],"a":2},{"n":458,"s":"labor","q":"Антисептика–это комплекс мероприятий направленных на:","o":["ликвидацию микроорганизмов в ране и в организме в целом","предупреждение попадания микробов в рану","полное уничтожение микробов и их спор","стерильность"],"a":0},{"n":459,"s":"labor","q":"Асептика–это комплекс мероприятий, направленных на:","o":["уничтожение микробов в ране","предупреждение показания микробов в рану","полное уничтожение микробов и их пор","стерильность"],"a":1},{"n":460,"s":"labor","q":"В глассперленовом стерилизаторе стерилизуют:","o":["стоматологические зеркала","боры, эндодонтический инструментарий","вату","белье","оттиски"],"a":1},{"n":461,"s":"labor","q":"В глассперленовом стерилизаторе стерилизация инструментов проводится:","o":["горячим паром","сухим теплом","облучением","нагретыми стерильными шариками","раствором глутаральдегида"],"a":3},{"n":462,"s":"labor","q":"В сухожаровом шкафу стерилизуются инструменты:","o":["пинцет, зонд","зеркало, пинцет","зонд, шприц","зеркало, шприц","ватные шарики"],"a":0},{"n":463,"s":"labor","q":"«Дезинфекция»–это:","o":["уничтожение патогенных микроорганизмов","комплекс мероприятий, направленных на уничтожение возбудителей инфекционных заболеваний и разрушение токсинов на объектах внешней среды","уничтожение грибков","уничтожение вирусов"],"a":1},{"n":464,"s":"labor","q":"Действия медицинского работника при попадании крови на слизистую оболочку рта:","o":["прополоскать рот и горло 0,05% раствором марганцевистого калия","прополоскать рот и горло 70 % этиловым спиртом","прополоскать рот раствором соды","прополоскать рот водой, 96 градусным спиртом","1+2"],"a":4},{"n":465,"s":"labor","q":"Действия медработника при повреждении кожных покровов рук в процессе работы:","o":["выдавить из раны кровь и промыть под проточной водой","не останавливая кровотечения, выдавить кровь, промыть под проточной водой, обработать ранку 5% раствором йода","обработать руки 70 градусным этиловым спиртом","обработать ранку 5% раствором йода или 2% раствором бриллиантового зеленого"],"a":1},{"n":466,"s":"labor","q":"Инструментарий однократного применения перед утилизацией:","o":["стерилизуют","дезинфицируют","промывают под водой","протирают салфеткой"],"a":1},{"n":467,"s":"labor","q":"Металлический стоматологический инструментарий стерилизуют:","o":["в воздушном стерилизаторе при t 180 С–45 минут","в воздушном стерилизаторе при t 160 С–60 минут","в воздушном стерилизаторе при t 180 С–60 минут","в воздушном стерилизаторе при t 160 С–90 минут"],"a":2},{"n":468,"s":"labor","q":"Методом химической (холодной) стерилизации обрабатывают:","o":["зеркала, изделия из стекла","наконеники","боры","одноразовые шприцы","перевязочный материал"],"a":0},{"n":469,"s":"labor","q":"Максимальный радиус загрязнения стоматологического кабинета от места лечения пациента составляет не менее (метров):","o":["0,5","1,5","3,0","4,0","5,0"],"a":2},{"n":470,"s":"labor","q":"Новый инструментарий перед применением:","o":["дезинфицируют","стерилизуют","протирают спиртом","промывают дистиллированной водой"],"a":1},{"n":471,"s":"labor","q":"На этапе предстерилизационной обработки медицинских изделий производят:","o":["ополаскивание инструментов под струей воды","погружение инструментов в дезинфицирующий раствор","сушку инструментов на воздухе","ополаскивание дистиллированной водой"],"a":1},{"n":472,"s":"labor","q":"После использования боры помещают в:","o":["дезинфицирующий раствор","сухожаровой шкаф","глассперленовый стерилизатор","«Терминатор»","автоклав"],"a":0},{"n":473,"s":"labor","q":"Поверхность стоматологической установки обрабатывается дезинфицирующим раствором:","o":["один раз в день","два раза в день","три раза в день","после приема каждого пациента","пять раз в день"],"a":3},{"n":474,"s":"labor","q":"С помощью амидопириновой пробы определяют:","o":["остатки крови на инструментах","остатки моющих средств","стерильность инструментов","наличие жира","наличие углеводов"],"a":0},{"n":475,"s":"labor","q":"Слепки-оттиски дезинфицируются у больных:","o":["ВИЧ-инфицированных","гепатит-инфицированных","ВИЧ- и гепатит-инфицированных","всех больных","с заболеванием сифилисом"],"a":3},{"n":476,"s":"labor","q":"Самоконтроль качества предстерилизационной очистки медицинских изделий:","o":["проводится ежедневно","проводится не реже 1 раза в месяц","проводится не реже 1 раза в квартал","проводится 1 раз в год"],"a":0},{"n":477,"s":"labor","q":"Стерилизация инструментов в сухожаровом шкафу проводится при температуре:","o":["125С – 45 мин","160С – 40 мин","180С – 45 мин","180С – 60 мин","200С – 90 мин"],"a":3},{"n":478,"s":"labor","q":"«Стерилизация»–это:","o":["уничтожение вегетативных и споровых форм патогенных и непатогенных микроорганизмов освобождение какого-либо предмета или материала от всех видов микроорганизмов (включая бактерии и их споры, грибы, вирусы и прионы), либо их уничтожение","уничтожение инфекции","уничтожение микробов на поверхности","уничтожение патогенных бактерий"],"a":0},{"n":479,"s":"labor","q":"Стерильность инструментов после химической стерилизации сохраняется в растворе:","o":["1 час","2 часа","3 часа","сутки","2 суток"],"a":3},{"n":480,"s":"labor","q":"Стерильный стол сохраняет стерильность в течение (часов):","o":["1-2","2-4","3-6","4-10","10-12"],"a":2},{"n":481,"s":"labor","q":"Сухожаровая стерилизация предназначена для:","o":["перевязочного материала","белья","ватных валиков","цельнометаллических инструментов","шовного материала"],"a":3},{"n":482,"s":"labor","q":"Столик врача дезинфицируют:","o":["по окончанию приема всех пациентов","после каждого пациента","каждый час","каждый день"],"a":1},{"n":483,"s":"labor","q":"Вид местной анестезии, используемой при стоматологических вмешательствах:","o":["интубационная","прводниковая","эпидуральная","внутривенная","масочная"],"a":1},{"n":484,"s":"labor","q":"Вид инфильтрационной анестезии, используемой во рту:","o":["подкожная","интубационная","интралигаментарная","эпидуральная","внутривенная"],"a":2},{"n":485,"s":"labor","q":"Клинические ситуации, указывающие на необходимость общего обезболивания:","o":["аллергические реакции на анестетики","множественный кариес зубов","высокая температура","подвижность зубов","повышенное АД"],"a":0},{"n":486,"s":"labor","q":"Врач-ортопед по нормативу должен принять в час:","o":["0,5 пациента.","1,0 пациента.","1,5 пациента.","2,0 пациента.","2,5 пациента."],"a":3},{"n":487,"s":"labor","q":"Высота потолка в стоматологическом кабинета должна быть не менее (м):","o":["4,5","3,3","3,0","2,8","2,0"],"a":2},{"n":488,"s":"labor","q":"Должность медицинской сестры положена на следующее число врачей-ортопедов:","o":["1,0.","1,5.","2,0.","2,5.","3,0."],"a":4},{"n":489,"s":"labor","q":"Коэффициент отражения света с поверхностей стен в стоматологическом кабинете не должен быть ниже (%):","o":["10","20","30","40","50"],"a":3},{"n":490,"s":"labor","q":"Оптимальная нагрузка врача-ортопеда, выраженная числом посещений пациентов в день, составляет:","o":["7,0.","10,0.","12,0.","14,0.","16.0."],"a":2},{"n":491,"s":"labor","q":"Окна в стоматологическом кабинете ориентируют на:","o":["юг","север","восток","запад","юго-запад"],"a":1},{"n":492,"s":"labor","q":"Площадь стоматологического кабинета должна составлять минимально на одно кресло (кв.м):","o":["18","16,5","15","14","9"],"a":3},{"n":493,"s":"labor","q":"Нормы площади в лечебном кабинете на каждое дополнительное стоматологическое кресло составляют (кв.м):","o":["10","7","12","14"],"a":1},{"n":494,"s":"labor","q":"Соотношение должностей врач-зубной техник должен быть:","o":["0,5:1,0.","1,0:1,0.","1,0:2,0.","1,5:2,0.","2,0:3,0."],"a":2},{"n":495,"s":"labor","q":"Температурный режим, поддерживаемый в стоматологическом кабинете в холодное время года (градусов):","o":["15-16","17-18","18-23","23-28","28-30"],"a":2},{"n":496,"s":"labor","q":"Для организации стоматологического кабинета необходимо:","o":["стоматологическая установка, кресло, набор инструментов, стерилизатор, стерильный стол","ортопантомограф, рентгеновский аппарат","амниоскоп, аппарат для ультразвуковой диагностики","фонендоскоп, кислородный аппарат, операционный стол"],"a":0},{"n":497,"s":"labor","q":"Влажную уборку лечебных помещений необходимо проводить сколько раз в день:","o":["2","1","3","4"],"a":0},{"n":498,"s":"labor","q":"Пол в лечебном кабинете должен быть покрыт:","o":["линолеумом","паркетом","ламинатом","ковролином"],"a":0},{"n":499,"s":"labor","q":"Ортопеда (форма №039-4/у) заполняется:","o":["врачом-ортопедом","регистратором","медсестрой","статистиком"],"a":0},{"n":500,"s":"labor","q":"Дневник учета работы врача-стоматолога ортопеда (форма №039-4/у) необходимо заполнять:","o":["ежедневно","еженедельно","ежемесячно","ежечасно"],"a":0}]};</script>
+<script>
+"use strict";
+/* ============================== state & storage ============================== */
+const SECTIONS = [
+  {id:"terapia-prep",  icon:"🦷", title:"Терапевтическая: препарирование", sub:"Кариес, классы Блэка, этапы препарирования"},
+  {id:"terapia-plomb", icon:"💊", title:"Терапевтическая: пломбирование",  sub:"Материалы, прокладки, техника пломбирования"},
+  {id:"endo",          icon:"🔬", title:"Эндодонтия",                       sub:"Корневые каналы, инструменты, пломбирование каналов"},
+  {id:"prof",          icon:"🛡️", title:"Профилактическая стоматология",   sub:"Гигиена, зубные отложения, стоматологическое просвещение"},
+  {id:"kids",          icon:"👶", title:"Детская стоматология",             sub:"Формирование зубов, прикус, особенности детей"},
+  {id:"proped",        icon:"🩺", title:"Пропедевтика и СОПР",             sub:"Обследование пациента, слизистая оболочка полости рта"},
+  {id:"ortho",         icon:"🦴", title:"Ортопедическая стоматология",     sub:"Пропедевтика: анатомия, окклюзия, артикуляторы"},
+  {id:"labor",         icon:"🧼", title:"Охрана труда и безопасность",     sub:"Стерилизация, дезинфекция, кабинет, анестезия"}
+];
+const SEC_MAP = Object.fromEntries(SECTIONS.map(s => [s.id, s]));
+
+const safeStore = (() => {
+  let mem = {};
+  let ok = true;
+  try { localStorage.setItem("__t","1"); localStorage.removeItem("__t"); } catch(e){ ok = false; }
+  return {
+    get(k){ try { return ok ? localStorage.getItem(k) : (mem[k] ?? null); } catch(e){ return mem[k] ?? null; } },
+    set(k,v){ try { if (ok) localStorage.setItem(k,v); else mem[k]=v; } catch(e){ mem[k]=v; } }
+  };
+})();
+
+function loadStats(){
+  try { return JSON.parse(safeStore.get("stomquiz.stats.v1")) || {}; } catch(e){ return {}; }
+}
+function saveStats(){ safeStore.set("stomquiz.stats.v1", JSON.stringify(stats)); }
+let stats = loadStats();
+
+const app = document.getElementById("app");
+let run = null;   // current quiz run
+
+/* ============================== helpers ============================== */
+function shuffleArr(a){
+  const x = a.slice();
+  for (let i = x.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [x[i], x[j]] = [x[j], x[i]];
+  }
+  return x;
+}
+function esc(s){
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+function toast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2200);
+}
+function secQuestions(id){
+  return id === "all" ? DATA.questions : DATA.questions.filter(q => q.s === id);
+}
+function applyFilter(list, filter){
+  if (filter === "new")    return list.filter(q => !stats[q.n] || !stats[q.n].s);
+  if (filter === "errors") return list.filter(q => stats[q.n] && stats[q.n].c < stats[q.n].s);
+  return list;
+}
+function progressOf(list){
+  let seen = 0, correct = 0;
+  for (const q of list){
+    const st = stats[q.n];
+    if (st && st.s){ seen++; correct += Math.min(st.c, st.s); }
+  }
+  return {total:list.length, seen, correct, pct: list.length ? Math.round(seen / list.length * 100) : 0,
+          acc: seen ? Math.round(correct / seen * 100) : 0};
+}
+
+/* ============================== vibe: theme, snow, confetti ============================== */
+const NORM_QUOTES = [
+  "Каждый пройденный вопрос — шаг к пятёрке 📚",
+  "Маленькие тренировки каждый день — большой результат 💪",
+  "Ошибки — это данные, а не провал 🧠",
+  "Спокойно, методично — по одному вопросу 🎯",
+  "Знания не бывают лишними ✨"
+];
+const WINTER_QUOTES = [
+  "Сдал тест — и под ёлку! 🎁",
+  "Снег за окном, знания в голове ❄️",
+  "Новый год близко — а блестящий результат ещё ближе 🎄",
+  "Зимний вайб, горячие знания ☕",
+  "Пока город украшает гирлянда — ты украшаешь зачётом 🎅",
+  "Мягкий свет, тёплый чай и 500 вопросов — идеальный вечер ❄️"
+];
+function initSnow(){
+  const box = document.getElementById("snow");
+  if (!box || box.dataset.ready) return;
+  let html = "";
+  for (let i = 0; i < 42; i++){
+    const size = 4 + Math.random() * 11;
+    const left = Math.random() * 100;
+    const dur = 9 + Math.random() * 15;
+    const delay = -Math.random() * 22;
+    const op = .3 + Math.random() * .65;
+    html += `<i class="flake" style="left:${left.toFixed(2)}%;width:${size.toFixed(1)}px;height:${size.toFixed(1)}px;animation-duration:${dur.toFixed(1)}s;animation-delay:${delay.toFixed(1)}s;opacity:${op.toFixed(2)}"></i>`;
+  }
+  box.innerHTML = html;
+  box.dataset.ready = "1";
+}
+function applyTheme(t, animate){
+  if (!["light","dark","winter"].includes(t)) t = "light";
+  document.body.dataset.theme = t;
+  safeStore.set("stomquiz.theme", t);
+  document.querySelectorAll("#themeSeg button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
+  const logo = document.getElementById("logoEmoji");
+  if (logo) logo.textContent = t === "winter" ? "🎄" : "🦷";
+  const sub = document.getElementById("headerSub");
+  if (sub) sub.textContent = t === "winter"
+    ? "500 вопросов · 3 семестр · зимний вайб включён ❄️"
+    : t === "dark"
+      ? "500 вопросов · 3 семестр · тёмный режим 🌙"
+      : "500 вопросов · 3 семестр · подготовка по всем темам и по разделам";
+  if (t === "winter") initSnow();
+  if (animate) toast({light:"Светлая тема ☀️", dark:"Включён тёмный режим 🌙", winter:"Включён зимний новогодний режим 🎄"}[t]);
+}
+function setTheme(t){
+  applyTheme(t, true);
+  renderHome();
+}
+function confetti(){
+  const colors = ["#e8484f","#e9b949","#3ddc97","#4a6cf0","#ff8fab","#ffffff","#7ee0ff","#ffb45c"];
+  for (let i = 0; i < 72; i++){
+    const el = document.createElement("div");
+    el.className = "confetti";
+    el.style.left = (Math.random() * 100) + "vw";
+    el.style.background = colors[Math.floor(Math.random() * colors.length)];
+    el.style.animationDuration = (2.4 + Math.random() * 2.3).toFixed(2) + "s";
+    el.style.animationDelay = (Math.random() * .7).toFixed(2) + "s";
+    el.style.setProperty("--dx", (Math.random() * 180 - 90).toFixed(0) + "px");
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 6200);
+  }
+}
+
+/* ============================== home ============================== */
+function renderHome(){
+  run = null;
+  const all = DATA.questions;
+  const gp = progressOf(all);
+  app.innerHTML = `
+    <div class="all-card">
+      <div>
+        <h3>📚 Все темы вместе</h3>
+        <p>Случайная выборка из всех ${all.length} вопросов — как на настоящем тесте</p>
+        <div class="bar" style="margin-top:12px"><i style="width:${gp.pct}%"></i></div>
+        <p style="margin-top:8px">Пройдено ${gp.seen} из ${gp.total} · точность ${gp.acc}%</p>
+      </div>
+      <button class="btn" onclick="startFromHome('all')">Начать тренировку →</button>
+    </div>
+
+    <div class="global-stats">
+      <div class="stat-pill"><b>${gp.seen}</b><span>Пройдено</span></div>
+      <div class="stat-pill"><b>${gp.total - gp.seen}</b><span>Осталось</span></div>
+      <div class="stat-pill"><b>${gp.acc}%</b><span>Точность</span></div>
+      <div class="stat-pill" style="cursor:pointer" onclick="resetProgress()" title="Сбросить весь прогресс">
+        <b style="color:var(--bad)">↺</b><span>Сброс</span>
+      </div>
+    </div>
+
+    <div class="vibe-quote"><span class="em">✨</span><span>${
+      (document.body.dataset.theme === "winter" ? WINTER_QUOTES : NORM_QUOTES)[
+        Math.floor(Math.random() * (document.body.dataset.theme === "winter" ? WINTER_QUOTES.length : NORM_QUOTES.length))
+      ]}</span></div>
+
+    <h2>Разделы</h2>
+    <div class="setup card">
+      <div class="row">
+        <div class="field">
+          <label>Режим</label>
+          <div class="seg" id="segMode">
+            <button data-v="test"  class="on">Тест</button>
+            <button data-v="cards">Карточки</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Вопросов за раз</label>
+          <select id="selLimit">
+            <option value="10">10</option>
+            <option value="25" selected>25</option>
+            <option value="50">50</option>
+            <option value="100">100</option>
+            <option value="0">Все</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Порядок</label>
+          <select id="selShuffle">
+            <option value="1" selected>Вперемешку</option>
+            <option value="0">По порядку</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Какие вопросы</label>
+          <select id="selFilter">
+            <option value="all" selected>Все</option>
+            <option value="new">Только новые</option>
+            <option value="errors">С ошибками</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-grid">
+      ${SECTIONS.map(s => {
+        const p = progressOf(secQuestions(s.id));
+        return `
+        <div class="sec-card card">
+          <div class="sec-head">
+            <div class="sec-ico">${s.icon}</div>
+            <div>
+              <div class="sec-title">${esc(s.title)}</div>
+              <div class="sec-sub">${esc(s.sub)}</div>
+            </div>
+          </div>
+          <div class="bar"><i style="width:${p.pct}%"></i></div>
+          <div class="sec-foot">
+            <div class="nums">${p.seen} / ${p.total} · точность ${p.acc}%</div>
+            <button class="btn primary small" onclick="startFromHome('${s.id}')">Начать</button>
+          </div>
+        </div>`;
+      }).join("")}
+    </div>
+
+    <footer class="foot">
+      Прогресс сохраняется в этом браузере. Удачи на тесте! 🍀
+    </footer>
+  `;
+
+  const seg = document.getElementById("segMode");
+  seg.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    seg.querySelectorAll("button").forEach(x => x.classList.remove("on"));
+    b.classList.add("on");
+  });
+}
+
+function currentSetup(){
+  const mode = document.querySelector("#segMode button.on")?.dataset.v || "test";
+  const limit = parseInt(document.getElementById("selLimit").value, 10) || 0;
+  const shuffle = document.getElementById("selShuffle").value === "1";
+  const filter = document.getElementById("selFilter").value;
+  return {mode, limit, shuffle, filter};
+}
+
+function startFromHome(secId){
+  const setup = currentSetup();
+  let pool = applyFilter(secQuestions(secId), setup.filter);
+  if (!pool.length){
+    toast(setup.filter === "errors" ? "Нет вопросов с ошибками — отлично!" : "Нет вопросов по этому фильтру");
+    return;
+  }
+  if (setup.shuffle) pool = shuffleArr(pool);
+  if (setup.limit) pool = pool.slice(0, setup.limit);
+  startRun(pool, setup.mode, secId);
+}
+
+function startRun(pool, mode, secId, title){
+  run = {
+    pool, mode, secId: secId || "all",
+    title: title || (secId && secId !== "all" ? SEC_MAP[secId].title : "Все темы"),
+    idx: 0, answered: false,
+    results: []   // {q, ok, chosen}
+  };
+  renderQuiz();
+}
+
+/* ============================== quiz ============================== */
+function renderQuiz(){
+  const q = run.pool[run.idx];
+  const total = run.pool.length;
+  const sec = SEC_MAP[q.s];
+  const pct = Math.round(run.idx / total * 100);
+  app.innerHTML = `
+    <div class="quiz-top">
+      <span class="chip">${sec.icon} ${esc(run.title)}</span>
+      <div class="bar"><i style="width:${pct}%"></i></div>
+      <span class="chip chip-plain">${run.idx + 1} / ${total}</span>
+      <button class="btn ghost small" onclick="exitRun()">✕ Выйти</button>
+    </div>
+
+    <div class="q-card card">
+      <div class="q-num">Вопрос №${q.n}</div>
+      <div class="q-text">${esc(q.q)}</div>
+      <div class="opts" id="opts">
+        ${q.o.map((o, i) => `
+          <button class="opt" data-i="${i}" onclick="pick(${i})">
+            <span class="key">${i + 1}</span>
+            <span>${esc(o)}</span>
+          </button>`).join("")}
+      </div>
+      <div class="feedback" id="fb"></div>
+      ${run.mode === "test"
+        ? `<div class="hint">Быстрые клавиши: <kbd>1</kbd>–<kbd>5</kbd> — выбор ответа, <kbd>Enter</kbd> — дальше</div>`
+        : `<div class="hint">Режим карточек: вспомни ответ, затем нажми «Показать ответ»</div>`}
+      <div class="quiz-actions" id="actions"></div>
+    </div>
+  `;
+
+  if (run.mode === "cards"){
+    document.getElementById("actions").innerHTML =
+      `<button class="btn primary" id="revealBtn" onclick="revealCard()">Показать ответ</button>`;
+  }
+  window.scrollTo({top: 0, behavior: "smooth"});
+}
+
+function pick(i){
+  if (run.mode !== "test" || run.answered) return;
+  run.answered = true;
+  const q = run.pool[run.idx];
+  const ok = i === q.a;
+  run.results.push({q, ok, chosen: i});
+  bumpStats(q.n, ok);
+
+  const opts = document.querySelectorAll("#opts .opt");
+  opts.forEach((el, k) => {
+    el.classList.add("locked");
+    el.onclick = null;
+    if (k === q.a) el.classList.add("correct");
+    else if (k === i) el.classList.add("wrong");
+    else el.classList.add("dim");
+  });
+
+  const fb = document.getElementById("fb");
+  fb.className = "feedback show " + (ok ? "ok" : "no");
+  fb.innerHTML = ok
+    ? `<b>✓ Верно!</b><span>Молодец, так держать 🎉</span>`
+    : `<b>✗ Неверно.</b><span>Правильный ответ: <b>${q.a + 1}) ${esc(q.o[q.a])}</b></span>`;
+
+  document.getElementById("actions").innerHTML =
+    `<button class="btn primary" onclick="next()">${run.idx + 1 < run.pool.length ? "Далее →" : "Завершить →"}</button>`;
+}
+
+function revealCard(){
+  const q = run.pool[run.idx];
+  run.answered = true;
+  const opts = document.querySelectorAll("#opts .opt");
+  opts.forEach((el, k) => {
+    el.classList.add("locked");
+    if (k === q.a) el.classList.add("correct");
+    else el.classList.add("dim");
+    el.onclick = null;
+  });
+  const fb = document.getElementById("fb");
+  fb.className = "feedback show ok";
+  fb.innerHTML = `<b>Правильный ответ: ${q.a + 1}) ${esc(q.o[q.a])}</b><span>Знал(а) ли ты его?</span>`;
+  document.getElementById("actions").innerHTML = `
+    <button class="btn green" onclick="gradeCard(true)">✓ Знал</button>
+    <button class="btn red" onclick="gradeCard(false)">✗ Не знал</button>
+  `;
+}
+
+function gradeCard(ok){
+  const q = run.pool[run.idx];
+  run.results.push({q, ok, chosen: ok ? q.a : -1});
+  bumpStats(q.n, ok);
+  next();
+}
+
+function next(){
+  if (run.idx + 1 < run.pool.length){
+    run.idx++;
+    run.answered = false;
+    renderQuiz();
+  } else {
+    renderResults();
+  }
+}
+
+function exitRun(){
+  if (run && run.idx > 0 && run.results.length < run.pool.length){
+    if (!confirm("Выйти из тренировки? Прогресс сохранён.")) return;
+  }
+  renderHome();
+  window.scrollTo({top: 0, behavior: "smooth"});
+}
+
+function bumpStats(n, ok){
+  const st = stats[n] || (stats[n] = {s: 0, c: 0});
+  st.s++;
+  if (ok) st.c++;
+  saveStats();
+}
+
+/* ============================== results ============================== */
+function renderResults(){
+  const total = run.results.length;
+  const right = run.results.filter(r => r.ok).length;
+  const pct = total ? Math.round(right / total * 100) : 0;
+  const wrong = run.results.filter(r => !r.ok);
+  let verdict = "Нужно ещё поработать 💪";
+  if (pct >= 90) verdict = "Отличный результат! 🏆";
+  else if (pct >= 75) verdict = "Хороший результат! 👏";
+  else if (pct >= 50) verdict = "Неплохо, но есть куда расти 📈";
+
+  app.innerHTML = `
+    <div class="result-card card">
+      <h2 style="margin:0 0 6px">Тренировка завершена</h2>
+      <div class="muted">${esc(run.title)} · ${run.mode === "cards" ? "карточки" : "тест"}</div>
+      <div class="ring" style="--pct:${pct}"><div class="val">${pct}%<small>${right} из ${total}</small></div></div>
+      <div style="font-size:1.15rem;font-weight:750">${verdict}</div>
+      <div class="res-stats">
+        <div class="stat-pill"><b style="color:var(--good)">${right}</b><span>Верно</span></div>
+        <div class="stat-pill"><b style="color:var(--bad)">${wrong.length}</b><span>Ошибок</span></div>
+      </div>
+      <div class="quiz-actions" style="justify-content:center">
+        ${wrong.length ? `<button class="btn red" onclick="repeatWrong()">Повторить ошибки (${wrong.length})</button>` : ""}
+        <button class="btn primary" onclick="repeatRun()">Пройти ещё раз</button>
+        <button class="btn ghost" onclick="goHome()">На главную</button>
+      </div>
+
+      ${wrong.length ? `
+      <div class="review">
+        <h3>Разбор ошибок</h3>
+        ${wrong.map(r => `
+          <details class="rv">
+            <summary>№${r.q.n}. ${esc(r.q.q)}</summary>
+            <div class="body">
+              ${r.chosen >= 0
+                ? `<div>Твой ответ: <span class="tag no">${r.chosen + 1}) ${esc(r.q.o[r.chosen])}</span></div>`
+                : `<div>Ответ не был дан</div>`}
+              <div>Правильный ответ: <span class="tag ok">${r.q.a + 1}) ${esc(r.q.o[r.q.a])}</span></div>
+            </div>
+          </details>`).join("")}
+      </div>` : `<div class="review"><h3 style="text-align:center;color:var(--good)">Все ответы верные — браво! 🎉</h3></div>`}
+    </div>
+  `;
+  window.scrollTo({top: 0, behavior: "smooth"});
+  if (pct >= 75) confetti();
+}
+
+function repeatWrong(){
+  const pool = run.results.filter(r => !r.ok).map(r => r.q);
+  startRun(shuffleArr(pool), "test", run.secId, "Повторение ошибок");
+}
+function repeatRun(){
+  startRun(shuffleArr(run.pool.map(r => r)), run.mode, run.secId,
+    run.title.startsWith("Повторение") ? "Все темы" : run.title);
+}
+function goHome(){
+  renderHome();
+  window.scrollTo({top: 0, behavior: "smooth"});
+}
+
+function resetProgress(){
+  if (!confirm("Сбросить весь прогресс? Это действие нельзя отменить.")) return;
+  stats = {};
+  saveStats();
+  renderHome();
+  toast("Прогресс сброшен");
+}
+
+/* ============================== keyboard ============================== */
+document.addEventListener("keydown", e => {
+  if (!run) return;
+  if (run.mode === "test" && !run.answered && e.key >= "1" && e.key <= "5"){
+    const i = parseInt(e.key, 10) - 1;
+    if (i < run.pool[run.idx].o.length) pick(i);
+  } else if (e.key === "Enter"){
+    if (run.answered && document.querySelector("#actions .btn")) next();
+    else if (run.mode === "cards" && !run.answered) revealCard();
+  }
+});
+
+/* ============================== boot ============================== */
+(function(){
+  let saved = safeStore.get("stomquiz.theme");
+  if (saved === "normal") saved = "light";
+  const m = new Date().getMonth();   // 11 = декабрь, 0 = январь
+  applyTheme(saved || (m === 11 || m === 0 ? "winter" : "light"), false);
+})();
+renderHome();
+</script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6847b85988ee690',t:'MTc5Njk5MjAzNg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6847b85988ee690',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
